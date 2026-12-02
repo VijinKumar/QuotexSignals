@@ -10,9 +10,15 @@ BASE = os.environ.get("OANDA_BASE", "https://api-fxpractice.oanda.com/v3")
 
 
 def fetch(sess, pair, gran, count=5000):
-    r = sess.get(f"{BASE}/instruments/{pair}/candles",
-                 params={"granularity": gran, "count": count, "price": "M"}, timeout=60)
-    r.raise_for_status()
+    last = ""
+    for n in (count, 4000, 2500, 1000):
+        r = sess.get(f"{BASE}/instruments/{pair}/candles",
+                     params={"granularity": gran, "count": n, "price": "M"}, timeout=60)
+        if r.status_code == 200:
+            break
+        last = f"HTTP {r.status_code} (count={n}): {r.text[:200]}"
+    else:
+        raise RuntimeError(last)
     rows = [(c["time"], float(c["mid"]["o"]), float(c["mid"]["h"]), float(c["mid"]["l"]),
              float(c["mid"]["c"])) for c in r.json()["candles"] if c["complete"]]
     d = pd.DataFrame(rows, columns=["time", "open", "high", "low", "close"])
