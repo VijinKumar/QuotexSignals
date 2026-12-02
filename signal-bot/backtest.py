@@ -8,6 +8,13 @@ from strategy import features, HTF
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = os.environ.get("OANDA_BASE", "https://api-fxpractice.oanda.com/v3")
 
+def clean_key(k):
+    k = (k or "").strip().strip("\"'").strip()
+    if k.lower().startswith("bearer "):
+        k = k[7:].strip()
+    return "".join(k.split())
+
+
 
 def fetch(sess, pair, gran, count=5000):
     last = ""
@@ -43,7 +50,11 @@ def stats(r):
 def main():
     cfg = json.load(open(os.path.join(HERE, "config.json")))
     sess = requests.Session()
-    sess.headers["Authorization"] = "Bearer " + os.environ["OANDA_API_KEY"]
+    key = clean_key(os.environ.get("OANDA_API_KEY"))
+    if not key:
+        open(os.path.join(HERE, "backtest_report.md"), "w").write("# Backtest FAILED\nOANDA_API_KEY secret is empty or missing.")
+        sys.exit("OANDA_API_KEY secret is empty or missing")
+    sess.headers["Authorization"] = "Bearer " + key
     qualified, rows, errs = {}, [], []
     for pair in cfg["pairs"]:
         for tf in cfg["timeframes"]:

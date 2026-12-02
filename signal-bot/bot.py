@@ -9,10 +9,17 @@ from strategy import features, SECS, HTF
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE = os.path.join(HERE, "state.json")
 BASE = os.environ.get("OANDA_BASE", "https://api-fxpractice.oanda.com/v3")
-TOKEN, CHAT = os.environ["TELEGRAM_BOT_TOKEN"], os.environ["TELEGRAM_CHAT_ID"]
+
+def clean_key(k):
+    k = (k or "").strip().strip("\"'").strip()
+    if k.lower().startswith("bearer "):
+        k = k[7:].strip()
+    return "".join(k.split())
+
+TOKEN, CHAT = os.environ["TELEGRAM_BOT_TOKEN"].strip(), os.environ["TELEGRAM_CHAT_ID"].strip()
 cfg = json.load(open(os.path.join(HERE, "config.json")))
 sess = requests.Session()
-sess.headers["Authorization"] = "Bearer " + os.environ["OANDA_API_KEY"]
+sess.headers["Authorization"] = "Bearer " + clean_key(os.environ.get("OANDA_API_KEY"))
 QUAL = None  # None = no backtest yet
 if cfg.get("use_qualified") and os.path.exists(os.path.join(HERE, "qualified.json")):
     QUAL = json.load(open(os.path.join(HERE, "qualified.json")))
