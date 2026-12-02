@@ -38,7 +38,7 @@ def main():
     cfg = json.load(open(os.path.join(HERE, "config.json")))
     sess = requests.Session()
     sess.headers["Authorization"] = "Bearer " + os.environ["OANDA_API_KEY"]
-    qualified, rows = {}, []
+    qualified, rows, errs = {}, [], []
     for pair in cfg["pairs"]:
         for tf in cfg["timeframes"]:
             try:
@@ -58,9 +58,13 @@ def main():
                 print(f"{pair} {tf}: n={n} wr={wr:.1f}% train={twr:.1f}% test={owr:.1f}% {'QUALIFIED' if ok else ''}", flush=True)
             except Exception as e:
                 print(f"{pair} {tf}: ERROR {e}", flush=True)
+                if len(errs) < 6:
+                    errs.append(f"{pair} {tf}: {type(e).__name__}: {str(e)[:300]}")
             time.sleep(0.2)
     if not rows:
-        sys.exit("Backtest failed: no pair could be tested. Check the OANDA_API_KEY secret (practice key).")
+        open(os.path.join(HERE, "backtest_report.md"), "w").write(
+            "# Backtest FAILED\nNo pair could be tested.\n\n" + "\n".join("- " + e for e in errs))
+        sys.exit("Backtest failed: no pair could be tested. See backtest_report.md")
     json.dump(qualified, open(os.path.join(HERE, "qualified.json"), "w"), indent=1)
     tot = sum(r[2] for r in rows)
     allwr = sum(r[2] * r[3] for r in rows) / tot if tot else 0

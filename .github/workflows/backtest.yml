@@ -32,6 +32,7 @@ jobs:
           OANDA_API_KEY: ${{ secrets.OANDA_API_KEY }}
         run: python backtest.py
       - name: Commit results
+        if: always()
         run: |
           git config user.name "signal-bot"
           git config user.email "signal-bot@users.noreply.github.com"
