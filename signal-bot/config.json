@@ -44,5 +44,5 @@
   "use_qualified": true,
   "min_winrate": 55,
   "min_trades": 25,
-  "version": 2
+  "version": 3
 }
