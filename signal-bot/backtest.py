@@ -59,6 +59,8 @@ def main():
             except Exception as e:
                 print(f"{pair} {tf}: ERROR {e}", flush=True)
             time.sleep(0.2)
+    if not rows:
+        sys.exit("Backtest failed: no pair could be tested. Check the OANDA_API_KEY secret (practice key).")
     json.dump(qualified, open(os.path.join(HERE, "qualified.json"), "w"), indent=1)
     tot = sum(r[2] for r in rows)
     allwr = sum(r[2] * r[3] for r in rows) / tot if tot else 0
