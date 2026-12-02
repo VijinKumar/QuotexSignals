@@ -1,6 +1,9 @@
-# Backtest report
-Combos tested: 0, qualified: 0
-All-signals win rate: 0.0% over 0 trades (break-even at 85% payout is about 54.1%)
+# Backtest FAILED
+No pair could be tested.
 
-| Pair | TF | Trades | Win% | Train% | Test% | Qualified |
-|---|---|---|---|---|---|---|
+- EUR_USD M2: HTTPError: 400 Client Error: Bad Request for url: https://api-fxpractice.oanda.com/v3/instruments/EUR_USD/candles?granularity=M2&count=5000&price=M
+- EUR_USD M5: HTTPError: 400 Client Error: Bad Request for url: https://api-fxpractice.oanda.com/v3/instruments/EUR_USD/candles?granularity=M5&count=5000&price=M
+- EUR_USD M15: HTTPError: 400 Client Error: Bad Request for url: https://api-fxpractice.oanda.com/v3/instruments/EUR_USD/candles?granularity=M15&count=5000&price=M
+- GBP_USD M2: HTTPError: 400 Client Error: Bad Request for url: https://api-fxpractice.oanda.com/v3/instruments/GBP_USD/candles?granularity=M2&count=5000&price=M
+- GBP_USD M5: HTTPError: 400 Client Error: Bad Request for url: https://api-fxpractice.oanda.com/v3/instruments/GBP_USD/candles?granularity=M5&count=5000&price=M
+- GBP_USD M15: HTTPError: 400 Client Error: Bad Request for url: https://api-fxpractice.oanda.com/v3/instruments/GBP_USD/candles?granularity=M15&count=5000&price=M
