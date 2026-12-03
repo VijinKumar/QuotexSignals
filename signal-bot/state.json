@@ -1,7 +1,7 @@
 {
  "active": null,
  "scanned": {
-  "M2": 14969303,
+  "M2": 14969304,
   "M5": 5987721,
   "M15": 1995907
  },
@@ -256,33 +256,14 @@
   }
  ],
  "scan": {
-  "time": "2026-12-03T16:46:02.994496+00:00",
+  "time": "2026-12-03T16:48:11.200321+00:00",
   "tfs": [
    "M2"
   ],
   "checked": 22,
-  "stale": 1,
+  "stale": 0,
   "errors": 0,
-  "setups": [
-   {
-    "pair": "EUR_JPY",
-    "tf": "M2",
-    "dir": "BUY",
-    "score": 90.0
-   },
-   {
-    "pair": "GBP_JPY",
-    "tf": "M2",
-    "dir": "BUY",
-    "score": 90.0
-   },
-   {
-    "pair": "AUD_JPY",
-    "tf": "M2",
-    "dir": "BUY",
-    "score": 90.0
-   }
-  ]
+  "setups": []
  },
  "last": {
   "status": "signal",
