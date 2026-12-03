@@ -45,6 +45,7 @@ class SignalsActivity : ComponentActivity() {
     private val MUTED = Color.parseColor("#7FA3C0")
     private val WHITE = Color.parseColor("#EAF6FF")
     private val DARK = Color.parseColor("#04111F")
+    private val AMBERC = Color.parseColor("#FFC107")
 
     private val pairs = listOf(
         "EUR_USD", "GBP_USD", "USD_JPY", "AUD_USD", "USD_CAD", "USD_CHF", "NZD_USD",
@@ -69,6 +70,8 @@ class SignalsActivity : ComponentActivity() {
     private lateinit var tfSp: Spinner
     private lateinit var tgSw: Switch
     private lateinit var strictSw: Switch
+    private lateinit var sessSw: Switch
+    private lateinit var scanTv: TextView
     private lateinit var runBtn: TextView
     private lateinit var ctlStatus: TextView
     private lateinit var tokEt: EditText
@@ -94,13 +97,14 @@ class SignalsActivity : ComponentActivity() {
     private lateinit var backTv: TextView
     private lateinit var statusTv: TextView
 
-    private var ctl = JSONObject("{\"running\":true,\"telegram\":false,\"strict\":true,\"pairs\":\"ALL\",\"timeframes\":\"ALL\"}")
+    private var ctl = JSONObject("{\"running\":true,\"telegram\":false,\"strict\":false,\"session_filter\":false,\"pairs\":\"ALL\",\"timeframes\":\"ALL\"}")
     private var expiryMs = 0L
     private var lastKey: String? = null
     private var firstLoad = true
     private var running = false
     private var touched = false
     private var backLoaded = false
+    private var saveAt = 0L
 
     private val pollTask = object : Runnable {
         override fun run() {
@@ -236,6 +240,8 @@ class SignalsActivity : ComponentActivity() {
         tc.addView(dateTv)
         statusTv = t("Loading...", 11f, MUTED)
         tc.addView(statusTv)
+        scanTv = t("Waiting for the first scan...", 12f, AMBERC)
+        tc.addView(scanTv, lp(6))
         liveBox.addView(tc, lp(12))
 
         // configuration card
@@ -251,7 +257,9 @@ class SignalsActivity : ComponentActivity() {
         tgSw = Switch(this)
         switchRow(cc, "\u2708 Telegram alerts (send signals to my Telegram bot)", tgSw)
         strictSw = Switch(this)
-        switchRow(cc, "Backtest-qualified pairs only", strictSw)
+        switchRow(cc, "Backtest-qualified pairs only (only 2 combos; off = scan all 22 pairs)", strictSw)
+        sessSw = Switch(this)
+        switchRow(cc, "London/NY session only (07:00-20:00 UTC)", sessSw)
 
         runBtn = Ui.button(this, "START BOT", CYAN, MINT, DARK).apply { textSize = 16f }
         cc.addView(runBtn, lp(14))
@@ -305,6 +313,11 @@ class SignalsActivity : ComponentActivity() {
             val c = JSONObject(ctl.toString())
             c.put("strict", strictSw.isChecked)
             saveCtl(c, if (strictSw.isChecked) "Qualified pairs only" else "All pairs enabled (unproven setups)")
+        }
+        sessSw.setOnClickListener {
+            val c = JSONObject(ctl.toString())
+            c.put("session_filter", sessSw.isChecked)
+            saveCtl(c, if (sessSw.isChecked) "Session filter ON" else "Session filter OFF (24h scan)")
         }
         val sel = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
@@ -429,10 +442,11 @@ class SignalsActivity : ComponentActivity() {
     private fun refresh() {
         thread {
             try {
-                val st = JSONObject(Api.get(Api.raw("signal-bot/state.json")))
-                val c = try { JSONObject(Api.get(Api.raw("signal-bot/control.json"))) } catch (e: Exception) { null }
+                val tok = prefs.getString("tok", "") ?: ""
+                val st = Api.readJson("signal-bot/state.json", tok)
+                val c = try { Api.readJson("signal-bot/control.json", tok) } catch (e: Exception) { null }
                 runOnUiThread {
-                    if (c != null) {
+                    if (c != null && System.currentTimeMillis() - saveAt > 45000) {
                         ctl = c
                         applyCtl()
                     }
@@ -450,7 +464,8 @@ class SignalsActivity : ComponentActivity() {
         runBtn.background = if (on) Ui.gradient(this, RED, Color.parseColor("#FF8A65"), 14) else Ui.gradient(this, CYAN, MINT, 14)
         runBtn.setTextColor(if (on) Color.WHITE else DARK)
         tgSw.isChecked = ctl.optBoolean("telegram", false)
-        strictSw.isChecked = ctl.optBoolean("strict", true)
+        strictSw.isChecked = ctl.optBoolean("strict", false)
+        sessSw.isChecked = ctl.optBoolean("session_filter", false)
         val pi = pairVals.indexOf(ctl.optString("pairs", "ALL"))
         val ti = tfVals.indexOf(ctl.optString("timeframes", "ALL"))
         pairSp.setSelection(if (pi < 0) 0 else pi)
@@ -471,6 +486,7 @@ class SignalsActivity : ComponentActivity() {
                 Api.writeControl(tok, newCtl)
                 runOnUiThread {
                     ctl = newCtl
+                    saveAt = System.currentTimeMillis()
                     applyCtl()
                     ctlStatus.text = "$note \u2713  (bot applies it within ~10 s)"
                 }
@@ -485,6 +501,7 @@ class SignalsActivity : ComponentActivity() {
 
     private fun render(j: JSONObject) {
         statusTv.text = "Updated " + fmt("HH:mm:ss", Date()) + " IST"
+        showScan(j.optJSONObject("scan"))
         val s = j.getJSONObject("stats")
         val w = s.getInt("win")
         val l = s.getInt("loss")
@@ -550,6 +567,23 @@ class SignalsActivity : ComponentActivity() {
             histBox.addView(row(listOf(fmt("HH:mm:ss", Date(isoMs(x.getString("time")))), x.getString("pair").replace("_", "/"),
                 x.getString("dir"), x.getString("tf"), icon), listOf(WHITE, WHITE, c, WHITE, WHITE)), lp(6))
         }
+    }
+
+    private fun showScan(sc: JSONObject?) {
+        if (sc == null) {
+            scanTv.text = "No scan reported yet. The bot starts a scan at every candle close."
+            return
+        }
+        val ageMin = (System.currentTimeMillis() - isoMs(sc.getString("time"))) / 60000
+        val tfs = sc.optJSONArray("tfs")
+        val tfText = if (tfs != null && tfs.length() > 0) (0 until tfs.length()).joinToString("/") { tfs.getString(it) } else "-"
+        val setups = sc.optJSONArray("setups")?.length() ?: 0
+        val sb = StringBuilder("Last scan " + fmt("HH:mm:ss", Date(isoMs(sc.getString("time")))) + " IST (" + ageMin + " min ago)")
+        sb.append("\n$tfText \u00B7 ${sc.optInt("checked")} pair/timeframe checks \u00B7 $setups setup(s)")
+        if (sc.optInt("stale") > 0) sb.append("\n${sc.optInt("stale")} checks had no fresh candle (market closed or quiet)")
+        if (ageMin > 25) sb.append("\n\u26A0 Bot has not scanned for $ageMin min. Open GitHub > Actions > Signal Bot > Run workflow.")
+        scanTv.text = sb.toString()
+        scanTv.setTextColor(if (ageMin > 25) RED else MINT)
     }
 
     private fun showCandles(a: JSONObject, pair: String) {

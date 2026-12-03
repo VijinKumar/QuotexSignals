@@ -32,6 +32,16 @@ object Api {
         }
     }
 
+    /** Reads a repo file as JSON. With a token it uses the contents API (always fresh); otherwise the cached raw URL. */
+    fun readJson(path: String, token: String?): JSONObject {
+        if (!token.isNullOrEmpty()) {
+            val meta = JSONObject(get("https://api.github.com/repos/$repo/contents/$path?ref=$branch", token))
+            val txt = String(Base64.decode(meta.getString("content").replace("\n", ""), Base64.DEFAULT))
+            return JSONObject(txt)
+        }
+        return JSONObject(get(raw(path)))
+    }
+
     /** Writes signal-bot/control.json through the GitHub contents API (needs a token with Contents: read & write). */
     fun writeControl(token: String, ctl: JSONObject) {
         val api = "https://api.github.com/repos/$repo/contents/signal-bot/control.json"

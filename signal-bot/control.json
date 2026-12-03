@@ -3,5 +3,6 @@
   "telegram": true,
   "strict": false,
   "pairs": "ALL",
-  "timeframes": "ALL"
+  "timeframes": "ALL",
+  "session_filter": false
 }

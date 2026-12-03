@@ -29,8 +29,9 @@ QUAL = None  # None = no backtest yet
 if os.path.exists(os.path.join(HERE, "qualified.json")):
     QUAL = json.load(open(os.path.join(HERE, "qualified.json")))
 
-DEFAULT_CTL = {"running": True, "telegram": False, "strict": True, "pairs": "ALL", "timeframes": "ALL"}
+DEFAULT_CTL = {"running": True, "telegram": False, "strict": False, "session_filter": False, "pairs": "ALL", "timeframes": "ALL"}
 _ctl = {"t": 0.0, "v": dict(DEFAULT_CTL)}
+_last_push = [0.0]
 
 
 def control():
@@ -123,22 +124,22 @@ def fnum(x):
 
 
 def analyse(args):
-    pair, tf, now = args
+    pair, tf, now, eff = args
     try:
         df = fetch(pair, tf, 300)
         df = df[df.complete]
         if df.empty:
-            return None
+            return {"status": "stale"}
         close_t = df.time.iloc[-1] + pd.Timedelta(seconds=SECS[tf])
         age = (now - close_t.to_pydatetime()).total_seconds()
         if age < -1 or age > cfg["max_delay"][tf]:
-            return None  # market closed or candle not fresh
+            return {"status": "stale"}  # market closed or candle not fresh
         h = fetch(pair, HTF[tf], 200)
         h = h[h.complete]
-        f = features(df, h, tf, cfg)
+        f = features(df, h, tf, eff)
         last = f.iloc[-1]
         if last.sig == 0:
-            return None
+            return {"status": "none"}
         buy = last.sig == 1
         d = dec(pair)
         near = ""
@@ -152,7 +153,7 @@ def analyse(args):
         cand = []
         for _, r in df.tail(3).iterrows():
             cand.append({"t": r.time.isoformat(), "o": r.open, "h": r.high, "l": r.low, "c": r.close, "v": int(r.volume)})
-        return {"pair": pair, "tf": tf, "dir": "BUY" if buy else "SELL", "score": float(last.score),
+        return {"status": "signal", "pair": pair, "tf": tf, "dir": "BUY" if buy else "SELL", "score": float(last.score),
                 "rule": last.trig, "explain": explain,
                 "sr": f"Support: {last.sup:.{d}f} | Resistance: {last.res:.{d}f}{near}",
                 "ind": f"RSI {last.rsi:.0f} · ADX {last.adx:.0f} · EMA trend aligned",
@@ -160,7 +161,7 @@ def analyse(args):
                 "candles": cand, "_df": df}
     except Exception as e:
         log("analyse error", pair, tf, e)
-        return None
+        return {"status": "error"}
 
 
 def fmt_pair(p):
@@ -169,14 +170,23 @@ def fmt_pair(p):
 
 def scan(tfs, now, ctl):
     pairs = cfg["pairs"] if ctl["pairs"] == "ALL" else [ctl["pairs"]]
-    strict = ctl.get("strict", True)
-    tasks = [(p, tf, now) for p in pairs for tf in tfs if not strict or f"{p}|{tf}" in (QUAL or {})]
+    strict = ctl.get("strict", False)
+    eff = dict(cfg)
+    if not ctl.get("session_filter", False):
+        eff["session_utc"] = [0, 24]
+    tasks = [(p, tf, now, eff) for p in pairs for tf in tfs if not strict or f"{p}|{tf}" in (QUAL or {})]
     with ThreadPoolExecutor(max_workers=8) as ex:
-        res = [r for r in ex.map(analyse, tasks) if r]
+        out = list(ex.map(analyse, tasks))
+    res = [r for r in out if r.get("status") == "signal"]
     for r in res:
         log(f"setup {r['pair']} {r['tf']} {r['dir']} score={r['score']:.0f}")
+    summ = {"time": now.isoformat(), "tfs": list(tfs), "checked": len(tasks),
+            "stale": sum(1 for r in out if r.get("status") == "stale"),
+            "errors": sum(1 for r in out if r.get("status") == "error"),
+            "setups": [{"pair": r["pair"], "tf": r["tf"], "dir": r["dir"], "score": r["score"]} for r in res]}
     prio = {"M15": 2, "M5": 1, "M2": 0}
-    return max(res, key=lambda r: (r["score"], prio[r["tf"]])) if res else None
+    best = max(res, key=lambda r: (r["score"], prio[r["tf"]])) if res else None
+    return best, summ
 
 
 def chart_png(df, title, path):
@@ -284,7 +294,7 @@ def main():
         if not ctl.get("running", True):
             time.sleep(4)
             continue
-        if ctl.get("strict", True) and not QUAL:
+        if ctl.get("strict", False) and not QUAL:
             log("No qualified pairs (run 'Backtest pairs', or turn the strict switch off in the app).")
             time.sleep(20)
             continue
@@ -302,12 +312,17 @@ def main():
             continue
         for tf, bid in due:
             st["scanned"][tf] = bid
-        best = scan([tf for tf, _ in due], now, ctl)
+        best, summ = scan([tf for tf, _ in due], now, ctl)
+        st["scan"] = summ
+        log("scan", {k: v for k, v in summ.items() if k != "setups"}, "setups:", len(summ["setups"]))
         if best:
             send_signal(st, best, ctl)
+            _last_push[0] = time.time()
         else:
-            log("no setup for", [tf for tf, _ in due])
-            save_state(st, push=False)
+            push = time.time() - _last_push[0] > 100
+            if push:
+                _last_push[0] = time.time()
+            save_state(st, push=push)
     save_state(st)
 
 
