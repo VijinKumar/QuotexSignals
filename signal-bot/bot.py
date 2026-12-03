@@ -1,6 +1,7 @@
-"""Telegram signal bot. One trade at a time: scan pairs, send best signal, wait for expiry,
-report WIN/LOSS, then scan again. State lives in state.json (committed back to the repo)."""
-import json, os, subprocess, sys, time
+"""Telegram + app signal bot. One trade at a time: scan pairs, publish the best signal, wait for expiry,
+report WIN/LOSS, then scan again. Start/Stop, Telegram on/off and pair/timeframe filters come from
+control.json (changed by the Android app). State lives in state.json (committed back to the repo)."""
+import json, math, os, subprocess, time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import pandas as pd, requests
@@ -9,6 +10,8 @@ from strategy import features, SECS, HTF
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE = os.path.join(HERE, "state.json")
 BASE = os.environ.get("OANDA_BASE", "https://api-fxpractice.oanda.com/v3")
+IST = timezone(timedelta(hours=5, minutes=30))
+
 
 def clean_key(k):
     k = (k or "").strip().strip("\"'").strip()
@@ -16,15 +19,34 @@ def clean_key(k):
         k = k[7:].strip()
     return "".join(k.split())
 
+
 TOKEN, CHAT = os.environ["TELEGRAM_BOT_TOKEN"].strip(), os.environ["TELEGRAM_CHAT_ID"].strip()
+GH_TOKEN, REPO = os.environ.get("GITHUB_TOKEN", ""), os.environ.get("GITHUB_REPOSITORY", "")
 cfg = json.load(open(os.path.join(HERE, "config.json")))
 sess = requests.Session()
 sess.headers["Authorization"] = "Bearer " + clean_key(os.environ.get("OANDA_API_KEY"))
 QUAL = None  # None = no backtest yet
-if cfg.get("use_qualified") and os.path.exists(os.path.join(HERE, "qualified.json")):
+if os.path.exists(os.path.join(HERE, "qualified.json")):
     QUAL = json.load(open(os.path.join(HERE, "qualified.json")))
-if not cfg.get("use_qualified"):
-    QUAL = {}  # backtest filter off: every combo allowed
+
+DEFAULT_CTL = {"running": True, "telegram": False, "strict": True, "pairs": "ALL", "timeframes": "ALL"}
+_ctl = {"t": 0.0, "v": dict(DEFAULT_CTL)}
+
+
+def control():
+    """control.json is read live from GitHub so the app can change it while the bot runs."""
+    if time.time() - _ctl["t"] < 8:
+        return _ctl["v"]
+    try:
+        r = requests.get(f"https://api.github.com/repos/{REPO}/contents/signal-bot/control.json",
+                         headers={"Authorization": f"Bearer {GH_TOKEN}",
+                                  "Accept": "application/vnd.github.raw+json"}, timeout=10)
+        if r.status_code == 200:
+            _ctl["v"] = {**DEFAULT_CTL, **r.json()}
+    except Exception as e:
+        log("control read failed", e)
+    _ctl["t"] = time.time()
+    return _ctl["v"]
 
 
 def now_utc():
@@ -35,10 +57,16 @@ def log(*a):
     print(now_utc().strftime("%H:%M:%S"), *a, flush=True)
 
 
-def tg(text):
+def tg(text, photo=None):
     try:
-        requests.post(f"https://api.telegram.org/bot{TOKEN}/sendMessage",
-                      json={"chat_id": CHAT, "text": text, "parse_mode": "HTML"}, timeout=15)
+        if photo:
+            with open(photo, "rb") as f:
+                requests.post(f"https://api.telegram.org/bot{TOKEN}/sendPhoto",
+                              data={"chat_id": CHAT, "caption": text, "parse_mode": "HTML"},
+                              files={"photo": f}, timeout=30)
+        else:
+            requests.post(f"https://api.telegram.org/bot{TOKEN}/sendMessage",
+                          json={"chat_id": CHAT, "text": text, "parse_mode": "HTML"}, timeout=15)
     except Exception as e:
         log("telegram error", e)
 
@@ -69,8 +97,8 @@ def fetch(pair, gran, count=300, **kw):
                  params={"granularity": gran, "count": count, "price": "M", **kw}, timeout=15)
     r.raise_for_status()
     rows = [(c["time"], float(c["mid"]["o"]), float(c["mid"]["h"]), float(c["mid"]["l"]),
-             float(c["mid"]["c"]), c["complete"]) for c in r.json()["candles"]]
-    d = pd.DataFrame(rows, columns=["time", "open", "high", "low", "close", "complete"])
+             float(c["mid"]["c"]), c.get("volume", 0), c["complete"]) for c in r.json()["candles"]]
+    d = pd.DataFrame(rows, columns=["time", "open", "high", "low", "close", "volume", "complete"])
     d["time"] = pd.to_datetime(d["time"], utc=True)
     return d
 
@@ -84,6 +112,14 @@ def price_at(pair, ts):
     ts -= timedelta(seconds=ts.second % 5)
     d = fetch(pair, "S5", 2, **{"from": ts.strftime("%Y-%m-%dT%H:%M:%SZ")})
     return float(d.open.iloc[0]) if len(d) else price_now(pair)
+
+
+def dec(pair):
+    return 3 if "JPY" in pair else 5
+
+
+def fnum(x):
+    return x is not None and not (isinstance(x, float) and math.isnan(x))
 
 
 def analyse(args):
@@ -103,7 +139,25 @@ def analyse(args):
         last = f.iloc[-1]
         if last.sig == 0:
             return None
-        return {"pair": pair, "tf": tf, "dir": "BUY" if last.sig == 1 else "SELL", "score": float(last.score)}
+        buy = last.sig == 1
+        d = dec(pair)
+        near = ""
+        if abs(last.close - last.res) <= 0.5 * last.atr:
+            near = " | Near Resistance"
+        elif abs(last.close - last.sup) <= 0.5 * last.atr:
+            near = " | Near Support"
+        trend = "Uptrend (EMA9 > EMA21 > EMA50)" if buy else "Downtrend (EMA9 < EMA21 < EMA50)"
+        explain = (f"{trend}; {HTF[tf]} trend agrees; pullback to EMA21 then {last.trig}.")
+        volr = float(last.volr) if fnum(last.volr) else None
+        cand = []
+        for _, r in df.tail(3).iterrows():
+            cand.append({"t": r.time.isoformat(), "o": r.open, "h": r.high, "l": r.low, "c": r.close, "v": int(r.volume)})
+        return {"pair": pair, "tf": tf, "dir": "BUY" if buy else "SELL", "score": float(last.score),
+                "rule": last.trig, "explain": explain,
+                "sr": f"Support: {last.sup:.{d}f} | Resistance: {last.res:.{d}f}{near}",
+                "ind": f"RSI {last.rsi:.0f} · ADX {last.adx:.0f} · EMA trend aligned",
+                "vol": (f"Volume {volr:.2f}x avg" if volr is not None else "Volume n/a"),
+                "candles": cand, "_df": df}
     except Exception as e:
         log("analyse error", pair, tf, e)
         return None
@@ -113,9 +167,10 @@ def fmt_pair(p):
     return p.replace("_", "/")
 
 
-def scan(tfs, now):
-    tasks = [(p, tf, now) for p in cfg["pairs"] for tf in tfs
-             if not cfg.get("use_qualified") or f"{p}|{tf}" in QUAL]
+def scan(tfs, now, ctl):
+    pairs = cfg["pairs"] if ctl["pairs"] == "ALL" else [ctl["pairs"]]
+    strict = ctl.get("strict", True)
+    tasks = [(p, tf, now) for p in pairs for tf in tfs if not strict or f"{p}|{tf}" in (QUAL or {})]
     with ThreadPoolExecutor(max_workers=8) as ex:
         res = [r for r in ex.map(analyse, tasks) if r]
     for r in res:
@@ -124,21 +179,63 @@ def scan(tfs, now):
     return max(res, key=lambda r: (r["score"], prio[r["tf"]])) if res else None
 
 
-def send_signal(st, s):
+def chart_png(df, title, path):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    d = df.tail(60).reset_index(drop=True)
+    fig, ax = plt.subplots(figsize=(9, 5), dpi=100)
+    fig.patch.set_facecolor("#05070d")
+    ax.set_facecolor("#05070d")
+    for i, r in d.iterrows():
+        col = "#26a65b" if r.close >= r.open else "#e5534b"
+        ax.vlines(i, r.low, r.high, color=col, linewidth=1)
+        ax.add_patch(plt.Rectangle((i - 0.35, min(r.open, r.close)), 0.7, max(abs(r.close - r.open), 1e-9), color=col))
+    ax.set_xlim(-1, len(d) + 1)
+    ax.set_title(title, color="white", loc="left", fontsize=10)
+    ax.tick_params(colors="#8a93a6", labelsize=7)
+    ax.yaxis.tick_right()
+    for sp in ax.spines.values():
+        sp.set_color("#1b2233")
+    ax.grid(color="#121826", linewidth=0.5)
+    fig.tight_layout()
+    fig.savefig(path, facecolor=fig.get_facecolor())
+    plt.close(fig)
+
+
+def send_signal(st, s, ctl):
     entry = price_now(s["pair"])
     now = now_utc()
     exp = now + timedelta(seconds=SECS[s["tf"]])
-    st["active"] = {**s, "entry": entry, "entry_time": now.isoformat(), "expiry": exp.isoformat()}
-    q = (QUAL or {}).get(f"{s['pair']}|{s['tf']}")
-    arrow = "🟢 BUY (CALL) ⬆️" if s["dir"] == "BUY" else "🔴 SELL (PUT) ⬇️"
-    t = st["stats"]
-    tot = t["win"] + t["loss"]
-    wr = f"{100 * t['win'] / tot:.0f}%" if tot else "-"
-    tg(f"📡 <b>SIGNAL</b>\n<b>{fmt_pair(s['pair'])}</b>  |  {s['tf'][1:]}m\n{arrow}\n"
-       f"Timer: <b>{SECS[s['tf']] // 60} min</b>  (enter now)\nEntry ref: {entry}\n"
-       f"Setup score: {s['score']:.0f}/100" + (f"\nBacktest: {q['wr']}% over {q['n']} trades" if q else "") +
-       f"\nToday record: {t['win']}W / {t['loss']}L ({wr})")
-    log("SIGNAL", s)
+    df = s.pop("_df")
+    use_tg = bool(ctl.get("telegram"))
+    st["active"] = {**s, "entry": entry, "entry_time": now.isoformat(), "expiry": exp.isoformat(),
+                    "min_score": cfg["min_score"], "tg": use_tg}
+    log("SIGNAL", {k: v for k, v in st["active"].items() if k != "candles"}, "telegram" if use_tg else "app only")
+    if use_tg:
+        q = (QUAL or {}).get(f"{s['pair']}|{s['tf']}")
+        t = st["stats"]
+        tot = t["win"] + t["loss"]
+        wr = f"{100 * t['win'] / tot:.0f}%" if tot else "-"
+        sig = "🟢 CALL (BUY)" if s["dir"] == "BUY" else "🔴 PUT (SELL)"
+        txt = (f"🔷 <b>CWRV QUOTEX SIGNAL BOT</b>\n━━━━━━━━━━━━━━\n"
+               f"📊 Asset: <b>{fmt_pair(s['pair'])}</b>\n"
+               f"🕐 Entry Time: <b>{now.astimezone(IST).strftime('%H:%M:%S')}</b> IST\n"
+               f"⏳ Expiry: <b>{SECS[s['tf']] // 60} Minutes</b>\n"
+               f"🎯 Signal: <b>{sig}</b>\n"
+               f"💲 Entry ref: {entry}\n"
+               f"🧠 Analysis: {s['explain']}\n"
+               f"📈 Confidence: {s['score']:.0f}/100 · {s['rule']}\n"
+               + (f"🧪 Backtest: {q['wr']}% over {q['n']} trades\n" if q else "") +
+               f"━━━━━━━━━━━━━━\nRecord: {t['win']}W / {t['loss']}L ({wr})")
+        photo = None
+        try:
+            photo = "/tmp/chart.png"
+            chart_png(df, f"{fmt_pair(s['pair'])} | TF: {s['tf']}", photo)
+        except Exception as e:
+            log("chart failed", e)
+            photo = None
+        tg(txt, photo)
     save_state(st)
 
 
@@ -160,9 +257,10 @@ def resolve(st):
     t = st["stats"]
     tot = t["win"] + t["loss"]
     wr = f"{100 * t['win'] / tot:.0f}%" if tot else "-"
-    icon = {"win": "✅ WIN", "loss": "❌ LOSS", "draw": "⚪ DRAW"}[res]
-    tg(f"{icon}\n<b>{fmt_pair(a['pair'])}</b> {a['tf'][1:]}m {a['dir']}\n"
-       f"Entry {a['entry']} → Exit {exit_p}\nRecord: {t['win']}W / {t['loss']}L / {t['draw']}D ({wr})")
+    if a.get("tg"):
+        icon = {"win": "Profit ✅", "loss": "Loss ❌", "draw": "Draw ⚪"}[res]
+        tg(f"📅 <b>{fmt_pair(a['pair'])}</b> ({a['tf'][1:]}m {a['dir']}) {icon}\n"
+           f"Entry {a['entry']} → Exit {exit_p}\nRecord: {t['win']}W / {t['loss']}L / {t['draw']}D ({wr})")
     log("RESULT", res)
     save_state(st)
 
@@ -170,10 +268,7 @@ def resolve(st):
 def main():
     st = load_state()
     start = time.time()
-    if cfg.get("use_qualified") and not QUAL:
-        log("No qualified pairs yet (run the 'Backtest pairs' workflow, or none passed). Not sending signals.")
-        return
-    log("bot start; combos:", len(QUAL) if cfg.get("use_qualified") else "all")
+    log("bot start; qualified combos:", len(QUAL or {}))
     while time.time() - start < cfg["run_seconds"]:
         now = now_utc()
         a = st["active"]
@@ -185,9 +280,19 @@ def main():
             else:
                 time.sleep(min(5, left))
             continue
+        ctl = control()
+        if not ctl.get("running", True):
+            time.sleep(4)
+            continue
+        if ctl.get("strict", True) and not QUAL:
+            log("No qualified pairs (run 'Backtest pairs', or turn the strict switch off in the app).")
+            time.sleep(20)
+            continue
         ts = now.timestamp()
         due = []
         for tf in cfg["timeframes"]:
+            if ctl["timeframes"] != "ALL" and tf != ctl["timeframes"]:
+                continue
             sec = SECS[tf]
             since, bid = ts % sec, int(ts // sec)
             if 2 <= since <= cfg["max_delay"][tf] and st["scanned"].get(tf) != bid:
@@ -197,9 +302,9 @@ def main():
             continue
         for tf, bid in due:
             st["scanned"][tf] = bid
-        best = scan([tf for tf, _ in due], now)
+        best = scan([tf for tf, _ in due], now, ctl)
         if best:
-            send_signal(st, best)
+            send_signal(st, best, ctl)
         else:
             log("no setup for", [tf for tf, _ in due])
             save_state(st, push=False)

@@ -72,6 +72,8 @@ def features(df, h, tf, cfg):
     str_b, str_s = bull & (body >= 0.6 * rng), bear & (body >= 0.6 * rng)
     trig_b = np.where(eng_b, 20, np.where(pin_b, 15, np.where(str_b, 10, 0)))
     trig_s = np.where(eng_s, 20, np.where(pin_s, 15, np.where(str_s, 10, 0)))
+    name_b = np.where(eng_b, "bullish engulfing", np.where(pin_b, "bullish pin bar (lower wick rejection)", "strong bullish candle"))
+    name_s = np.where(eng_s, "bearish engulfing", np.where(pin_s, "bearish pin bar (upper wick rejection)", "strong bearish candle"))
 
     up = (d.e9 > d.e21) & (d.e21 > d.e50) & (c > d.e50) & (d.e50 > d.e50.shift(5))
     dn = (d.e9 < d.e21) & (d.e21 < d.e50) & (c < d.e50) & (d.e50 < d.e50.shift(5))
@@ -92,4 +94,8 @@ def features(df, h, tf, cfg):
     m = cfg["min_score"]
     d["sig"] = np.where(buy & (sb >= m), 1, np.where(sell & (ss >= m), -1, 0))
     d["score"] = np.where(d.sig == 1, sb, np.where(d.sig == -1, ss, 0))
+    d["trig"] = np.where(d.sig == 1, name_b, np.where(d.sig == -1, name_s, ""))
+    d["sup"] = lo.rolling(30, min_periods=5).min()
+    d["res"] = hi.rolling(30, min_periods=5).max()
+    d["volr"] = (d["volume"] / d["volume"].rolling(20, min_periods=5).mean()) if "volume" in d.columns else np.nan
     return d

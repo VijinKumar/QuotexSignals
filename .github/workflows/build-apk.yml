@@ -5,6 +5,7 @@ on:
     branches: [main, master]
     paths-ignore:
       - 'signal-bot/state.json'
+      - 'signal-bot/control.json'
   workflow_dispatch:
 
 permissions:
@@ -24,8 +25,8 @@ jobs:
       - name: Point the app at this repo's signal file
         run: |
           sed -i "s#VijinKumar/QuotexSignals/main#${{ github.repository }}/${{ github.event.repository.default_branch }}#" \
-            app/src/main/java/com/example/chartbot/SignalsActivity.kt
-          grep -n raw.githubusercontent app/src/main/java/com/example/chartbot/SignalsActivity.kt
+            app/src/main/java/com/example/chartbot/Api.kt
+          grep -n raw.githubusercontent app/src/main/java/com/example/chartbot/Api.kt
 
       - name: Accept Android SDK licenses
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
