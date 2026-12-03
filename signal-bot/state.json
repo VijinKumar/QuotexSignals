@@ -2,8 +2,8 @@
  "active": null,
  "scanned": {
   "M2": 14969325,
-  "M5": 5987732,
-  "M15": 1995910
+  "M5": 5987733,
+  "M15": 1995911
  },
  "stats": {
   "win": 15,
@@ -328,27 +328,15 @@
   }
  ],
  "scan": {
-  "time": "2026-12-03T17:40:26.847756+00:00",
+  "time": "2026-12-03T17:45:35.495813+00:00",
   "tfs": [
-   "M5"
+   "M5",
+   "M15"
   ],
-  "checked": 22,
+  "checked": 44,
   "stale": 0,
   "errors": 0,
-  "setups": [
-   {
-    "pair": "EUR_CHF",
-    "tf": "M5",
-    "dir": "BUY",
-    "score": 90.0
-   },
-   {
-    "pair": "AUD_NZD",
-    "tf": "M5",
-    "dir": "BUY",
-    "score": 95.0
-   }
-  ]
+  "setups": []
  },
  "last": {
   "status": "signal",
