@@ -31,22 +31,26 @@ class CandleView(ctx: Context) : View(ctx) {
         val padY = height * 0.1f
         val usable = height - 2 * padY
         val slot = width / candles.size.toFloat()
+        val many = candles.size > 5
         label.textSize = slot * 0.14f
         for ((i, k) in candles.withIndex()) {
             val cx = slot * i + slot / 2f
             val up = k[3] >= k[0]
             paint.color = if (up) Color.parseColor("#00E676") else Color.parseColor("#FF5252")
-            paint.strokeWidth = 5f
+            paint.strokeWidth = if (many) 2f else 5f
             val yHigh = (padY + (hi - k[1]) / range * usable).toFloat()
             val yLow = (padY + (hi - k[2]) / range * usable).toFloat()
             val yTop = (padY + (hi - maxOf(k[0], k[3])) / range * usable).toFloat()
             var yBot = (padY + (hi - minOf(k[0], k[3])) / range * usable).toFloat()
-            if (yBot - yTop < 10f) yBot = yTop + 10f
+            if (yBot - yTop < (if (many) 3f else 10f)) yBot = yTop + (if (many) 3f else 10f)
             canvas.drawLine(cx, yHigh, cx, yLow, paint)
-            canvas.drawRect(cx - slot * 0.2f, yTop, cx + slot * 0.2f, yBot, paint)
-            val delta = ((k[3] - k[0]) / point).toInt()
-            val txt = (if (delta >= 0) "+" else "") + delta
-            canvas.drawText(txt, cx, (yTop + yBot) / 2f + label.textSize / 3f, label)
+            val half = if (many) slot * 0.32f else slot * 0.2f
+            canvas.drawRect(cx - half, yTop, cx + half, yBot, paint)
+            if (!many) {
+                val delta = ((k[3] - k[0]) / point).toInt()
+                val txt = (if (delta >= 0) "+" else "") + delta
+                canvas.drawText(txt, cx, (yTop + yBot) / 2f + label.textSize / 3f, label)
+            }
         }
     }
 }

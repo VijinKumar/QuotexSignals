@@ -158,7 +158,8 @@ def analyse(args):
                 "sr": f"Support: {last.sup:.{d}f} | Resistance: {last.res:.{d}f}{near}",
                 "ind": f"RSI {last.rsi:.0f} · ADX {last.adx:.0f} · EMA trend aligned",
                 "vol": (f"Volume {volr:.2f}x avg" if volr is not None else "Volume n/a"),
-                "candles": cand, "_df": df}
+                "candles": cand, "_df": df,
+                "chart": [[round(float(x), 6) for x in (r.open, r.high, r.low, r.close)] for _, r in df.tail(60).iterrows()]}
     except Exception as e:
         log("analyse error", pair, tf, e)
         return {"status": "error"}
@@ -219,7 +220,10 @@ def send_signal(st, s, ctl):
     exp = now + timedelta(seconds=SECS[s["tf"]])
     df = s.pop("_df")
     use_tg = bool(ctl.get("telegram"))
-    st["active"] = {**s, "entry": entry, "entry_time": now.isoformat(), "expiry": exp.isoformat(),
+    t0 = st["stats"]
+    tot0 = t0["win"] + t0["loss"]
+    rec = f"{t0['win']}W / {t0['loss']}L ({100 * t0['win'] / tot0:.0f}%)" if tot0 else f"{t0['win']}W / {t0['loss']}L (-)"
+    st["active"] = {**s, "rec": rec, "entry": entry, "entry_time": now.isoformat(), "expiry": exp.isoformat(),
                     "min_score": cfg["min_score"], "tg": use_tg}
     log("SIGNAL", {k: v for k, v in st["active"].items() if k != "candles"}, "telegram" if use_tg else "app only")
     if use_tg:
@@ -263,6 +267,7 @@ def resolve(st):
     st["stats"][res] += 1
     st["history"] = (st["history"] + [{"pair": a["pair"], "tf": a["tf"], "dir": a["dir"], "entry": a["entry"],
                                        "exit": exit_p, "result": res, "time": a["entry_time"]}])[-100:]
+    st["last"] = {**a, "exit": exit_p, "result": res}
     st["active"] = None
     t = st["stats"]
     tot = t["win"] + t["loss"]

@@ -72,6 +72,13 @@ class SignalsActivity : ComponentActivity() {
     private lateinit var strictSw: Switch
     private lateinit var sessSw: Switch
     private lateinit var scanTv: TextView
+    private lateinit var tgCard: LinearLayout
+    private lateinit var tgChartTitle: TextView
+    private lateinit var tgChart: CandleView
+    private lateinit var tgBody: TextView
+    private lateinit var tgRec: TextView
+    private lateinit var resCard: LinearLayout
+    private lateinit var resBody: TextView
     private lateinit var runBtn: TextView
     private lateinit var ctlStatus: TextView
     private lateinit var tokEt: EditText
@@ -333,6 +340,44 @@ class SignalsActivity : ComponentActivity() {
         pairSp.onItemSelectedListener = sel
         tfSp.onItemSelectedListener = sel
 
+        // Telegram-style message (same content as the Telegram bot sends)
+        val bub = Color.parseColor("#212F3D")
+        tgCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = Ui.rounded(this@SignalsActivity, bub, 14, bub)
+            setPadding(d(6), d(6), d(6), d(12))
+        }
+        val chartBox = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = Ui.rounded(this@SignalsActivity, Color.parseColor("#05070D"), 8, Color.parseColor("#05070D"))
+            setPadding(d(8), d(8), d(8), d(8))
+        }
+        tgChartTitle = t("", 10f, WHITE, true)
+        chartBox.addView(tgChartTitle)
+        tgChart = CandleView(this)
+        chartBox.addView(tgChart, LinearLayout.LayoutParams(-1, d(200)).apply { topMargin = d(4) })
+        tgCard.addView(chartBox)
+        val inner = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(d(8), d(10), d(8), 0) }
+        inner.addView(t("\uD83D\uDD37 CWRV QUOTEX SIGNAL BOT", 17f, WHITE, true))
+        inner.addView(t("\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500", 12f, MUTED), lp(4))
+        tgBody = t("", 15f, WHITE)
+        inner.addView(tgBody, lp(4))
+        inner.addView(t("\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500", 12f, MUTED), lp(4))
+        tgRec = t("", 15f, WHITE)
+        inner.addView(tgRec, lp(4))
+        tgCard.addView(inner)
+        liveBox.addView(tgCard, lp(12))
+        resCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = Ui.rounded(this@SignalsActivity, bub, 14, bub)
+            setPadding(d(14), d(12), d(14), d(12))
+        }
+        resBody = t("", 15f, WHITE)
+        resCard.addView(resBody)
+        liveBox.addView(resCard, lp(6))
+        tgCard.visibility = View.GONE
+        resCard.visibility = View.GONE
+
         // signal card
         val sc = newCard()
         sc.addView(title("\uD83D\uDCCA CWRV Signal"))
@@ -502,6 +547,7 @@ class SignalsActivity : ComponentActivity() {
     private fun render(j: JSONObject) {
         statusTv.text = "Updated " + fmt("HH:mm:ss", Date()) + " IST"
         showScan(j.optJSONObject("scan"))
+        showTg(j)
         val s = j.getJSONObject("stats")
         val w = s.getInt("win")
         val l = s.getInt("loss")
@@ -566,6 +612,56 @@ class SignalsActivity : ComponentActivity() {
             val c = if (x.getString("dir") == "BUY") GREEN else RED
             histBox.addView(row(listOf(fmt("HH:mm:ss", Date(isoMs(x.getString("time")))), x.getString("pair").replace("_", "/"),
                 x.getString("dir"), x.getString("tf"), icon), listOf(WHITE, WHITE, c, WHITE, WHITE)), lp(6))
+        }
+    }
+
+    private fun showTg(j: JSONObject) {
+        val active = j.optJSONObject("active")
+        val src = active ?: j.optJSONObject("last")
+        if (src == null) {
+            tgCard.visibility = View.GONE
+            resCard.visibility = View.GONE
+            return
+        }
+        tgCard.visibility = View.VISIBLE
+        val pair = src.getString("pair")
+        val tf = src.getString("tf")
+        val buy = src.getString("dir") == "BUY"
+        val st = j.getJSONObject("stats")
+        tgChartTitle.text = pair.replace("_", "/") + " | TF: " + tf
+        val arr = src.optJSONArray("chart") ?: src.optJSONArray("candles")
+        if (arr != null) {
+            val list = ArrayList<DoubleArray>()
+            for (i in 0 until arr.length()) {
+                val e = arr.get(i)
+                if (e is org.json.JSONArray) list.add(doubleArrayOf(e.getDouble(0), e.getDouble(1), e.getDouble(2), e.getDouble(3)))
+                else if (e is JSONObject) list.add(doubleArrayOf(e.getDouble("o"), e.getDouble("h"), e.getDouble("l"), e.getDouble("c")))
+            }
+            tgChart.point = if (pair.contains("JPY")) 0.001 else 0.00001
+            tgChart.candles = list
+        }
+        val entryMs = isoMs(src.getString("entry_time"))
+        tgBody.text = "\uD83D\uDCCA Asset: " + pair.replace("_", "/") + "\n" +
+            "\uD83D\uDD50 Entry Time: " + fmt("HH:mm:ss", Date(entryMs)) + " IST\n" +
+            "\u23F3 Expiry: " + tf.substring(1) + " Minutes\n" +
+            "\uD83C\uDFAF Signal: " + (if (buy) "\uD83D\uDFE2 CALL (BUY)" else "\uD83D\uDD34 PUT (SELL)") + "\n" +
+            "\uD83D\uDCB2 Entry ref: " + src.getDouble("entry") + "\n" +
+            "\uD83E\uDDE0 Analysis: " + src.optString("explain", "") + "\n" +
+            "\uD83D\uDCC8 Confidence: " + src.getDouble("score").toInt() + "/100 \u00B7 " + src.optString("rule", "")
+        tgRec.text = "Record: " + src.optString("rec", "${st.getInt("win")}W / ${st.getInt("loss")}L")
+
+        val res = if (active == null) src.optString("result", "") else ""
+        if (res.isNotEmpty()) {
+            val icon = when (res) { "win" -> "Profit \u2705"; "loss" -> "Loss \u274C"; else -> "Draw \u26AA" }
+            val w = st.getInt("win")
+            val l = st.getInt("loss")
+            val rate = if (w + l > 0) " (${100 * w / (w + l)}%)" else ""
+            resBody.text = "\uD83D\uDCC5 " + pair.replace("_", "/") + " (" + tf.substring(1) + "m " + src.getString("dir") + ") " + icon + "\n" +
+                "Entry " + src.getDouble("entry") + " \u2192 Exit " + src.getDouble("exit") + "\n" +
+                "Record: ${w}W / ${l}L / ${st.getInt("draw")}D$rate"
+            resCard.visibility = View.VISIBLE
+        } else {
+            resCard.visibility = View.GONE
         }
     }
 
