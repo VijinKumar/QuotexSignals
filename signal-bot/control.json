@@ -1,1 +1,7 @@
-{"running": true, "telegram": false, "strict": true, "pairs": "ALL", "timeframes": "ALL"}
+{
+  "running": true,
+  "telegram": true,
+  "strict": true,
+  "pairs": "ALL",
+  "timeframes": "ALL"
+}
