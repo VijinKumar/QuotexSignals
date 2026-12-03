@@ -1,6 +1,6 @@
 {
   "running": true,
-  "telegram": false,
+  "telegram": true,
   "strict": true,
   "pairs": "ALL",
   "timeframes": "ALL"
