@@ -1,7 +1,49 @@
 {
- "active": null,
+ "active": {
+  "status": "signal",
+  "pair": "USD_CHF",
+  "tf": "M2",
+  "dir": "BUY",
+  "score": 90.0,
+  "rule": "bullish engulfing",
+  "explain": "Uptrend (EMA9 > EMA21 > EMA50); M10 trend agrees; pullback to EMA21 then bullish engulfing.",
+  "sr": "Support: 0.85036 | Resistance: 0.85110 | Near Resistance",
+  "ind": "RSI 67 \u00b7 ADX 35 \u00b7 EMA trend aligned",
+  "vol": "Volume 0.82x avg",
+  "candles": [
+   {
+    "t": "2026-12-03T03:08:00+00:00",
+    "o": 0.85098,
+    "h": 0.85101,
+    "l": 0.85092,
+    "c": 0.85096,
+    "v": 73
+   },
+   {
+    "t": "2026-12-03T03:10:00+00:00",
+    "o": 0.85098,
+    "h": 0.85098,
+    "l": 0.85093,
+    "c": 0.85096,
+    "v": 90
+   },
+   {
+    "t": "2026-12-03T03:12:00+00:00",
+    "o": 0.85096,
+    "h": 0.8511,
+    "l": 0.85096,
+    "c": 0.85108,
+    "v": 72
+   }
+  ],
+  "entry": 0.85108,
+  "entry_time": "2026-12-03T03:14:09.436501+00:00",
+  "expiry": "2026-12-03T03:16:09.436501+00:00",
+  "min_score": 85,
+  "tg": true
+ },
  "scanned": {
-  "M2": 14968896,
+  "M2": 14968897,
   "M5": 5987558,
   "M15": 1995852
  },
@@ -103,7 +145,7 @@
   }
  ],
  "scan": {
-  "time": "2026-12-03T03:12:02.244116+00:00",
+  "time": "2026-12-03T03:14:07.637899+00:00",
   "tfs": [
    "M2"
   ],
@@ -112,10 +154,10 @@
   "errors": 0,
   "setups": [
    {
-    "pair": "CAD_JPY",
+    "pair": "USD_CHF",
     "tf": "M2",
-    "dir": "SELL",
-    "score": 100.0
+    "dir": "BUY",
+    "score": 90.0
    }
   ]
  }
