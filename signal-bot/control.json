@@ -1,7 +1,7 @@
 {
   "running": true,
-  "telegram": true,
+  "telegram": false,
   "strict": true,
   "pairs": "ALL",
-  "timeframes": "ALL"
+  "timeframes": "M5"
 }
