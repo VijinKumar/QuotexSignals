@@ -3,5 +3,5 @@
   "telegram": true,
   "strict": true,
   "pairs": "ALL",
-  "timeframes": "ALL"
+  "timeframes": "M2"
 }
