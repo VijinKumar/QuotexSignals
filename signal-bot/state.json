@@ -1,1 +1,13 @@
-{"active": null, "scanned": {}, "stats": {"win": 0, "loss": 0, "draw": 0}, "history": []}
+{
+ "active": null,
+ "scanned": {
+  "M2": 14968858,
+  "M5": 5987543
+ },
+ "stats": {
+  "win": 0,
+  "loss": 0,
+  "draw": 0
+ },
+ "history": []
+}
