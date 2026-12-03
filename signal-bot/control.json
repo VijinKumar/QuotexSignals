@@ -1,5 +1,5 @@
 {
-  "running": true,
+  "running": false,
   "telegram": true,
   "strict": true,
   "pairs": "ALL",
