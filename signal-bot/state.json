@@ -1,8 +1,50 @@
 {
- "active": null,
+ "active": {
+  "status": "signal",
+  "pair": "AUD_USD",
+  "tf": "M5",
+  "dir": "SELL",
+  "score": 90.0,
+  "rule": "strong bearish candle",
+  "explain": "Downtrend (EMA9 < EMA21 < EMA50); M15 trend agrees; pullback to EMA21 then strong bearish candle.",
+  "sr": "Support: 0.66222 | Resistance: 0.66328",
+  "ind": "RSI 42 \u00b7 ADX 32 \u00b7 EMA trend aligned",
+  "vol": "Volume 0.79x avg",
+  "candles": [
+   {
+    "t": "2026-12-03T03:05:00+00:00",
+    "o": 0.66279,
+    "h": 0.66303,
+    "l": 0.66276,
+    "c": 0.66302,
+    "v": 203
+   },
+   {
+    "t": "2026-12-03T03:10:00+00:00",
+    "o": 0.66301,
+    "h": 0.66309,
+    "l": 0.66298,
+    "c": 0.66298,
+    "v": 121
+   },
+   {
+    "t": "2026-12-03T03:15:00+00:00",
+    "o": 0.66296,
+    "h": 0.663,
+    "l": 0.66256,
+    "c": 0.66259,
+    "v": 205
+   }
+  ],
+  "entry": 0.66254,
+  "entry_time": "2026-12-03T03:20:06.671280+00:00",
+  "expiry": "2026-12-03T03:25:06.671280+00:00",
+  "min_score": 85,
+  "tg": true
+ },
  "scanned": {
   "M2": 14968898,
-  "M5": 5987558,
+  "M5": 5987560,
   "M15": 1995852
  },
  "stats": {
@@ -112,13 +154,44 @@
   }
  ],
  "scan": {
-  "time": "2026-12-03T03:16:13.478838+00:00",
+  "time": "2026-12-03T03:20:02.066587+00:00",
   "tfs": [
-   "M2"
+   "M5"
   ],
   "checked": 22,
-  "stale": 0,
+  "stale": 5,
   "errors": 0,
-  "setups": []
+  "setups": [
+   {
+    "pair": "AUD_USD",
+    "tf": "M5",
+    "dir": "SELL",
+    "score": 90.0
+   },
+   {
+    "pair": "USD_CAD",
+    "tf": "M5",
+    "dir": "BUY",
+    "score": 90.0
+   },
+   {
+    "pair": "NZD_USD",
+    "tf": "M5",
+    "dir": "SELL",
+    "score": 90.0
+   },
+   {
+    "pair": "AUD_JPY",
+    "tf": "M5",
+    "dir": "SELL",
+    "score": 90.0
+   },
+   {
+    "pair": "NZD_JPY",
+    "tf": "M5",
+    "dir": "SELL",
+    "score": 90.0
+   }
+  ]
  }
 }
