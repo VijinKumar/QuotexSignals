@@ -1,47 +1,5 @@
 {
- "active": {
-  "status": "signal",
-  "pair": "GBP_USD",
-  "tf": "M2",
-  "dir": "SELL",
-  "score": 100.0,
-  "rule": "bearish engulfing",
-  "explain": "Downtrend (EMA9 < EMA21 < EMA50); M10 trend agrees; pullback to EMA21 then bearish engulfing.",
-  "sr": "Support: 1.29823 | Resistance: 1.29991",
-  "ind": "RSI 41 \u00b7 ADX 27 \u00b7 EMA trend aligned",
-  "vol": "Volume 0.94x avg",
-  "candles": [
-   {
-    "t": "2026-12-03T02:58:00+00:00",
-    "o": 1.29847,
-    "h": 1.2987,
-    "l": 1.29847,
-    "c": 1.29863,
-    "v": 289
-   },
-   {
-    "t": "2026-12-03T03:00:00+00:00",
-    "o": 1.2986,
-    "h": 1.29878,
-    "l": 1.29859,
-    "c": 1.29868,
-    "v": 413
-   },
-   {
-    "t": "2026-12-03T03:02:00+00:00",
-    "o": 1.29868,
-    "h": 1.29872,
-    "l": 1.2985,
-    "c": 1.29858,
-    "v": 297
-   }
-  ],
-  "entry": 1.29857,
-  "entry_time": "2026-12-03T03:04:04.345738+00:00",
-  "expiry": "2026-12-03T03:06:04.345738+00:00",
-  "min_score": 85,
-  "tg": true
- },
+ "active": null,
  "scanned": {
   "M2": 14968892,
   "M5": 5987556,
@@ -49,7 +7,7 @@
  },
  "stats": {
   "win": 4,
-  "loss": 3,
+  "loss": 4,
   "draw": 1
  },
  "history": [
@@ -124,6 +82,15 @@
    "exit": 1.95896,
    "result": "win",
    "time": "2026-12-03T03:00:05.694198+00:00"
+  },
+  {
+   "pair": "GBP_USD",
+   "tf": "M2",
+   "dir": "SELL",
+   "entry": 1.29857,
+   "exit": 1.29858,
+   "result": "loss",
+   "time": "2026-12-03T03:04:04.345738+00:00"
   }
  ],
  "scan": {
