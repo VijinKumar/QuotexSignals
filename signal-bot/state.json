@@ -2,7 +2,7 @@
  "active": null,
  "scanned": {
   "M2": 14969290,
-  "M5": 5987716,
+  "M5": 5987717,
   "M15": 1995905
  },
  "stats": {
@@ -211,22 +211,14 @@
   }
  ],
  "scan": {
-  "time": "2026-12-03T16:20:11.024729+00:00",
+  "time": "2026-12-03T16:25:25.508523+00:00",
   "tfs": [
-   "M2",
    "M5"
   ],
-  "checked": 44,
+  "checked": 22,
   "stale": 0,
   "errors": 0,
-  "setups": [
-   {
-    "pair": "AUD_NZD",
-    "tf": "M5",
-    "dir": "BUY",
-    "score": 90.0
-   }
-  ]
+  "setups": []
  },
  "last": {
   "status": "signal",
