@@ -1,7 +1,49 @@
 {
- "active": null,
+ "active": {
+  "status": "signal",
+  "pair": "NZD_USD",
+  "tf": "M2",
+  "dir": "SELL",
+  "score": 90.0,
+  "rule": "strong bearish candle",
+  "explain": "Downtrend (EMA9 < EMA21 < EMA50); M10 trend agrees; pullback to EMA21 then strong bearish candle.",
+  "sr": "Support: 0.54048 | Resistance: 0.54160",
+  "ind": "RSI 40 \u00b7 ADX 29 \u00b7 EMA trend aligned",
+  "vol": "Volume 1.07x avg",
+  "candles": [
+   {
+    "t": "2026-12-03T02:38:00+00:00",
+    "o": 0.5409,
+    "h": 0.54097,
+    "l": 0.5409,
+    "c": 0.54096,
+    "v": 54
+   },
+   {
+    "t": "2026-12-03T02:40:00+00:00",
+    "o": 0.54094,
+    "h": 0.541,
+    "l": 0.54092,
+    "c": 0.54098,
+    "v": 106
+   },
+   {
+    "t": "2026-12-03T02:42:00+00:00",
+    "o": 0.54096,
+    "h": 0.54098,
+    "l": 0.5408,
+    "c": 0.54082,
+    "v": 103
+   }
+  ],
+  "entry": 0.54084,
+  "entry_time": "2026-12-03T02:44:08.556670+00:00",
+  "expiry": "2026-12-03T02:46:08.556670+00:00",
+  "min_score": 85,
+  "tg": true
+ },
  "scanned": {
-  "M2": 14968881,
+  "M2": 14968882,
   "M5": 5987552,
   "M15": 1995850
  },
@@ -58,7 +100,7 @@
   }
  ],
  "scan": {
-  "time": "2026-12-03T02:42:02.823444+00:00",
+  "time": "2026-12-03T02:44:07.144308+00:00",
   "tfs": [
    "M2"
   ],
@@ -67,7 +109,7 @@
   "errors": 0,
   "setups": [
    {
-    "pair": "EUR_JPY",
+    "pair": "NZD_USD",
     "tf": "M2",
     "dir": "SELL",
     "score": 90.0
