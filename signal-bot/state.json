@@ -1,5 +1,170 @@
 {
- "active": {
+ "active": null,
+ "scanned": {
+  "M2": 14969262,
+  "M5": 5987704,
+  "M15": 1995852
+ },
+ "stats": {
+  "win": 5,
+  "loss": 6,
+  "draw": 4
+ },
+ "history": [
+  {
+   "pair": "NZD_JPY",
+   "tf": "M2",
+   "dir": "SELL",
+   "entry": 86.982,
+   "exit": 86.992,
+   "result": "loss",
+   "time": "2026-12-03T02:30:08.451914+00:00"
+  },
+  {
+   "pair": "CAD_JPY",
+   "tf": "M2",
+   "dir": "SELL",
+   "entry": 112.856,
+   "exit": 112.868,
+   "result": "loss",
+   "time": "2026-12-03T02:32:13.971088+00:00"
+  },
+  {
+   "pair": "NZD_USD",
+   "tf": "M2",
+   "dir": "SELL",
+   "entry": 0.54099,
+   "exit": 0.54099,
+   "result": "draw",
+   "time": "2026-12-03T02:34:18.900284+00:00"
+  },
+  {
+   "pair": "GBP_USD",
+   "tf": "M2",
+   "dir": "SELL",
+   "entry": 1.29897,
+   "exit": 1.29882,
+   "result": "win",
+   "time": "2026-12-03T02:36:23.518900+00:00"
+  },
+  {
+   "pair": "EUR_JPY",
+   "tf": "M2",
+   "dir": "SELL",
+   "entry": 174.105,
+   "exit": 174.099,
+   "result": "win",
+   "time": "2026-12-03T02:42:03.982373+00:00"
+  },
+  {
+   "pair": "NZD_USD",
+   "tf": "M2",
+   "dir": "SELL",
+   "entry": 0.54084,
+   "exit": 0.54094,
+   "result": "loss",
+   "time": "2026-12-03T02:44:08.556670+00:00"
+  },
+  {
+   "pair": "AUD_JPY",
+   "tf": "M5",
+   "dir": "SELL",
+   "entry": 106.552,
+   "exit": 106.534,
+   "result": "win",
+   "time": "2026-12-03T02:50:04.905960+00:00"
+  },
+  {
+   "pair": "GBP_AUD",
+   "tf": "M2",
+   "dir": "SELL",
+   "entry": 1.95937,
+   "exit": 1.95896,
+   "result": "win",
+   "time": "2026-12-03T03:00:05.694198+00:00"
+  },
+  {
+   "pair": "GBP_USD",
+   "tf": "M2",
+   "dir": "SELL",
+   "entry": 1.29857,
+   "exit": 1.29858,
+   "result": "loss",
+   "time": "2026-12-03T03:04:04.345738+00:00"
+  },
+  {
+   "pair": "CAD_JPY",
+   "tf": "M2",
+   "dir": "SELL",
+   "entry": 112.834,
+   "exit": 112.834,
+   "result": "draw",
+   "time": "2026-12-03T03:12:03.517498+00:00"
+  },
+  {
+   "pair": "USD_CHF",
+   "tf": "M2",
+   "dir": "BUY",
+   "entry": 0.85108,
+   "exit": 0.85114,
+   "result": "win",
+   "time": "2026-12-03T03:14:09.436501+00:00"
+  },
+  {
+   "pair": "AUD_USD",
+   "tf": "M5",
+   "dir": "SELL",
+   "entry": 0.66254,
+   "exit": 0.66264,
+   "result": "loss",
+   "time": "2026-12-03T03:20:06.671280+00:00"
+  },
+  {
+   "pair": "NZD_JPY",
+   "tf": "M5",
+   "dir": "SELL",
+   "entry": 86.952,
+   "exit": 86.962,
+   "result": "loss",
+   "time": "2026-12-03T03:30:04.626965+00:00"
+  },
+  {
+   "pair": "CAD_JPY",
+   "tf": "M5",
+   "dir": "SELL",
+   "entry": 112.818,
+   "exit": 112.818,
+   "result": "draw",
+   "time": "2026-12-03T03:40:03.524504+00:00"
+  },
+  {
+   "pair": "EUR_GBP",
+   "tf": "M2",
+   "dir": "SELL",
+   "entry": 0.83336,
+   "exit": 0.83336,
+   "result": "draw",
+   "time": "2026-12-03T15:24:04.238000+00:00"
+  }
+ ],
+ "scan": {
+  "time": "2026-12-03T15:24:03.048743+00:00",
+  "tfs": [
+   "M2"
+  ],
+  "checked": 22,
+  "stale": 1,
+  "errors": 0,
+  "setups": [
+   {
+    "pair": "EUR_GBP",
+    "tf": "M2",
+    "dir": "SELL",
+    "score": 100.0
+   }
+  ]
+ },
+ "last": {
   "status": "signal",
   "pair": "EUR_GBP",
   "tf": "M2",
@@ -403,161 +568,8 @@
   "entry_time": "2026-12-03T15:24:04.238000+00:00",
   "expiry": "2026-12-03T15:26:04.238000+00:00",
   "min_score": 85,
-  "tg": true
- },
- "scanned": {
-  "M2": 14969262,
-  "M5": 5987704,
-  "M15": 1995852
- },
- "stats": {
-  "win": 5,
-  "loss": 6,
-  "draw": 3
- },
- "history": [
-  {
-   "pair": "NZD_JPY",
-   "tf": "M2",
-   "dir": "SELL",
-   "entry": 86.982,
-   "exit": 86.992,
-   "result": "loss",
-   "time": "2026-12-03T02:30:08.451914+00:00"
-  },
-  {
-   "pair": "CAD_JPY",
-   "tf": "M2",
-   "dir": "SELL",
-   "entry": 112.856,
-   "exit": 112.868,
-   "result": "loss",
-   "time": "2026-12-03T02:32:13.971088+00:00"
-  },
-  {
-   "pair": "NZD_USD",
-   "tf": "M2",
-   "dir": "SELL",
-   "entry": 0.54099,
-   "exit": 0.54099,
-   "result": "draw",
-   "time": "2026-12-03T02:34:18.900284+00:00"
-  },
-  {
-   "pair": "GBP_USD",
-   "tf": "M2",
-   "dir": "SELL",
-   "entry": 1.29897,
-   "exit": 1.29882,
-   "result": "win",
-   "time": "2026-12-03T02:36:23.518900+00:00"
-  },
-  {
-   "pair": "EUR_JPY",
-   "tf": "M2",
-   "dir": "SELL",
-   "entry": 174.105,
-   "exit": 174.099,
-   "result": "win",
-   "time": "2026-12-03T02:42:03.982373+00:00"
-  },
-  {
-   "pair": "NZD_USD",
-   "tf": "M2",
-   "dir": "SELL",
-   "entry": 0.54084,
-   "exit": 0.54094,
-   "result": "loss",
-   "time": "2026-12-03T02:44:08.556670+00:00"
-  },
-  {
-   "pair": "AUD_JPY",
-   "tf": "M5",
-   "dir": "SELL",
-   "entry": 106.552,
-   "exit": 106.534,
-   "result": "win",
-   "time": "2026-12-03T02:50:04.905960+00:00"
-  },
-  {
-   "pair": "GBP_AUD",
-   "tf": "M2",
-   "dir": "SELL",
-   "entry": 1.95937,
-   "exit": 1.95896,
-   "result": "win",
-   "time": "2026-12-03T03:00:05.694198+00:00"
-  },
-  {
-   "pair": "GBP_USD",
-   "tf": "M2",
-   "dir": "SELL",
-   "entry": 1.29857,
-   "exit": 1.29858,
-   "result": "loss",
-   "time": "2026-12-03T03:04:04.345738+00:00"
-  },
-  {
-   "pair": "CAD_JPY",
-   "tf": "M2",
-   "dir": "SELL",
-   "entry": 112.834,
-   "exit": 112.834,
-   "result": "draw",
-   "time": "2026-12-03T03:12:03.517498+00:00"
-  },
-  {
-   "pair": "USD_CHF",
-   "tf": "M2",
-   "dir": "BUY",
-   "entry": 0.85108,
-   "exit": 0.85114,
-   "result": "win",
-   "time": "2026-12-03T03:14:09.436501+00:00"
-  },
-  {
-   "pair": "AUD_USD",
-   "tf": "M5",
-   "dir": "SELL",
-   "entry": 0.66254,
-   "exit": 0.66264,
-   "result": "loss",
-   "time": "2026-12-03T03:20:06.671280+00:00"
-  },
-  {
-   "pair": "NZD_JPY",
-   "tf": "M5",
-   "dir": "SELL",
-   "entry": 86.952,
-   "exit": 86.962,
-   "result": "loss",
-   "time": "2026-12-03T03:30:04.626965+00:00"
-  },
-  {
-   "pair": "CAD_JPY",
-   "tf": "M5",
-   "dir": "SELL",
-   "entry": 112.818,
-   "exit": 112.818,
-   "result": "draw",
-   "time": "2026-12-03T03:40:03.524504+00:00"
-  }
- ],
- "scan": {
-  "time": "2026-12-03T15:24:03.048743+00:00",
-  "tfs": [
-   "M2"
-  ],
-  "checked": 22,
-  "stale": 1,
-  "errors": 0,
-  "setups": [
-   {
-    "pair": "EUR_GBP",
-    "tf": "M2",
-    "dir": "SELL",
-    "score": 100.0
-   }
-  ]
+  "tg": true,
+  "exit": 0.83336,
+  "result": "draw"
  }
 }
