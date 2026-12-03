@@ -1,47 +1,5 @@
 {
- "active": {
-  "status": "signal",
-  "pair": "CAD_JPY",
-  "tf": "M5",
-  "dir": "SELL",
-  "score": 90.0,
-  "rule": "strong bearish candle",
-  "explain": "Downtrend (EMA9 < EMA21 < EMA50); M15 trend agrees; pullback to EMA21 then strong bearish candle.",
-  "sr": "Support: 112.786 | Resistance: 113.010",
-  "ind": "RSI 38 \u00b7 ADX 30 \u00b7 EMA trend aligned",
-  "vol": "Volume 0.89x avg",
-  "candles": [
-   {
-    "t": "2026-12-03T03:25:00+00:00",
-    "o": 112.839,
-    "h": 112.86,
-    "l": 112.836,
-    "c": 112.85,
-    "v": 263
-   },
-   {
-    "t": "2026-12-03T03:30:00+00:00",
-    "o": 112.848,
-    "h": 112.859,
-    "l": 112.836,
-    "c": 112.84,
-    "v": 289
-   },
-   {
-    "t": "2026-12-03T03:35:00+00:00",
-    "o": 112.84,
-    "h": 112.844,
-    "l": 112.81,
-    "c": 112.816,
-    "v": 206
-   }
-  ],
-  "entry": 112.818,
-  "entry_time": "2026-12-03T03:40:03.524504+00:00",
-  "expiry": "2026-12-03T03:45:03.524504+00:00",
-  "min_score": 85,
-  "tg": true
- },
+ "active": null,
  "scanned": {
   "M2": 14968898,
   "M5": 5987564,
@@ -50,7 +8,7 @@
  "stats": {
   "win": 5,
   "loss": 6,
-  "draw": 2
+  "draw": 3
  },
  "history": [
   {
@@ -169,6 +127,15 @@
    "exit": 86.962,
    "result": "loss",
    "time": "2026-12-03T03:30:04.626965+00:00"
+  },
+  {
+   "pair": "CAD_JPY",
+   "tf": "M5",
+   "dir": "SELL",
+   "entry": 112.818,
+   "exit": 112.818,
+   "result": "draw",
+   "time": "2026-12-03T03:40:03.524504+00:00"
   }
  ],
  "scan": {
