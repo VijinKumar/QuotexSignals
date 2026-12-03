@@ -1,7 +1,7 @@
 {
  "active": null,
  "scanned": {
-  "M2": 14968892,
+  "M2": 14968893,
   "M5": 5987556,
   "M15": 1995852
  },
@@ -94,50 +94,13 @@
   }
  ],
  "scan": {
-  "time": "2026-12-03T03:04:02.972501+00:00",
+  "time": "2026-12-03T03:06:07.978919+00:00",
   "tfs": [
    "M2"
   ],
   "checked": 22,
-  "stale": 3,
+  "stale": 0,
   "errors": 0,
-  "setups": [
-   {
-    "pair": "GBP_USD",
-    "tf": "M2",
-    "dir": "SELL",
-    "score": 100.0
-   },
-   {
-    "pair": "EUR_JPY",
-    "tf": "M2",
-    "dir": "SELL",
-    "score": 90.0
-   },
-   {
-    "pair": "GBP_JPY",
-    "tf": "M2",
-    "dir": "SELL",
-    "score": 90.0
-   },
-   {
-    "pair": "CAD_JPY",
-    "tf": "M2",
-    "dir": "SELL",
-    "score": 90.0
-   },
-   {
-    "pair": "CHF_JPY",
-    "tf": "M2",
-    "dir": "SELL",
-    "score": 90.0
-   },
-   {
-    "pair": "NZD_JPY",
-    "tf": "M2",
-    "dir": "SELL",
-    "score": 90.0
-   }
-  ]
+  "setups": []
  }
 }
