@@ -1,47 +1,5 @@
 {
- "active": {
-  "status": "signal",
-  "pair": "NZD_JPY",
-  "tf": "M5",
-  "dir": "SELL",
-  "score": 95.0,
-  "rule": "bearish pin bar (upper wick rejection)",
-  "explain": "Downtrend (EMA9 < EMA21 < EMA50); M15 trend agrees; pullback to EMA21 then bearish pin bar (upper wick rejection).",
-  "sr": "Support: 86.912 | Resistance: 87.230",
-  "ind": "RSI 35 \u00b7 ADX 33 \u00b7 EMA trend aligned",
-  "vol": "Volume 1.36x avg",
-  "candles": [
-   {
-    "t": "2026-12-03T03:15:00+00:00",
-    "o": 86.998,
-    "h": 86.999,
-    "l": 86.96,
-    "c": 86.971,
-    "v": 152
-   },
-   {
-    "t": "2026-12-03T03:20:00+00:00",
-    "o": 86.97,
-    "h": 86.972,
-    "l": 86.946,
-    "c": 86.956,
-    "v": 251
-   },
-   {
-    "t": "2026-12-03T03:25:00+00:00",
-    "o": 86.956,
-    "h": 86.97,
-    "l": 86.946,
-    "c": 86.955,
-    "v": 244
-   }
-  ],
-  "entry": 86.952,
-  "entry_time": "2026-12-03T03:30:04.626965+00:00",
-  "expiry": "2026-12-03T03:35:04.626965+00:00",
-  "min_score": 85,
-  "tg": true
- },
+ "active": null,
  "scanned": {
   "M2": 14968898,
   "M5": 5987562,
@@ -49,7 +7,7 @@
  },
  "stats": {
   "win": 5,
-  "loss": 5,
+  "loss": 6,
   "draw": 2
  },
  "history": [
@@ -160,6 +118,15 @@
    "exit": 0.66264,
    "result": "loss",
    "time": "2026-12-03T03:20:06.671280+00:00"
+  },
+  {
+   "pair": "NZD_JPY",
+   "tf": "M5",
+   "dir": "SELL",
+   "entry": 86.952,
+   "exit": 86.962,
+   "result": "loss",
+   "time": "2026-12-03T03:30:04.626965+00:00"
   }
  ],
  "scan": {
