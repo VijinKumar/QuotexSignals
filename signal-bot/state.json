@@ -2,7 +2,7 @@
  "active": null,
  "scanned": {
   "M2": 14969265,
-  "M5": 5987706,
+  "M5": 5987707,
   "M15": 1995902
  },
  "stats": {
@@ -157,23 +157,14 @@
   }
  ],
  "scan": {
-  "time": "2026-12-03T15:30:02.035322+00:00",
+  "time": "2026-12-03T15:35:27.068401+00:00",
   "tfs": [
-   "M2",
-   "M5",
-   "M15"
+   "M5"
   ],
-  "checked": 66,
+  "checked": 22,
   "stale": 0,
   "errors": 0,
-  "setups": [
-   {
-    "pair": "EUR_CAD",
-    "tf": "M5",
-    "dir": "SELL",
-    "score": 95.0
-   }
-  ]
+  "setups": []
  },
  "last": {
   "status": "signal",
