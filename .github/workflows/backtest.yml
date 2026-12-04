@@ -18,7 +18,7 @@ jobs:
   backtest:
     runs-on: ubuntu-latest
     environment: production
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,6 +27,11 @@ jobs:
           cache: pip
           cache-dependency-path: signal-bot/requirements.txt
       - run: pip install -r signal-bot/requirements.txt
+      - name: Tune gate settings (walk-forward)
+        working-directory: signal-bot
+        env:
+          OANDA_API_KEY: ${{ secrets.OANDA_API_KEY }}
+        run: python tune.py || echo "tuning failed - defaults kept"
       - name: Run backtest
         working-directory: signal-bot
         env:
@@ -37,7 +42,7 @@ jobs:
         run: |
           git config user.name "signal-bot"
           git config user.email "signal-bot@users.noreply.github.com"
-          git add signal-bot/qualified.json signal-bot/backtest_report.md
+          git add signal-bot/qualified.json signal-bot/backtest_report.md signal-bot/tuned.json signal-bot/tuning_report.md || true
           git commit -m "backtest results [skip ci]" || echo "nothing to commit"
           git pull --rebase -X theirs || true
           git push

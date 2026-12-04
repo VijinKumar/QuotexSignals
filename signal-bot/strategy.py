@@ -40,12 +40,11 @@ def adx(df, n=14):
     return dx.ewm(alpha=1 / n, adjust=False).mean()
 
 
-def features(df, h, tf, cfg):
-    """df: completed candles (time, open, high, low, close). h: completed higher-TF candles.
-    Returns df with columns sig (1 buy / -1 sell / 0 none) and score."""
+def prepare(df, h, tf):
+    """Indicators and candle patterns that do not depend on any tunable parameter."""
     d = df.reset_index(drop=True).copy()
     d["time"] = d["time"].astype(NS)
-    c, o, hi, lo = d.close, d.open, d.high, d.low
+    c = d.close
     d["e9"], d["e21"], d["e50"] = ema(c, 9), ema(c, 21), ema(c, 50)
     d["rsi"], d["atr"], d["adx"] = rsi(c), atr(d), adx(d)
 
@@ -70,32 +69,61 @@ def features(df, h, tf, cfg):
     pin_b = bull & (lw >= 2 * body) & (lw >= 0.5 * rng)
     pin_s = bear & (uw >= 2 * body) & (uw >= 0.5 * rng)
     str_b, str_s = bull & (body >= 0.6 * rng), bear & (body >= 0.6 * rng)
-    trig_b = np.where(eng_b, 20, np.where(pin_b, 15, np.where(str_b, 10, 0)))
-    trig_s = np.where(eng_s, 20, np.where(pin_s, 15, np.where(str_s, 10, 0)))
-    name_b = np.where(eng_b, "bullish engulfing", np.where(pin_b, "bullish pin bar (lower wick rejection)", "strong bullish candle"))
-    name_s = np.where(eng_s, "bearish engulfing", np.where(pin_s, "bearish pin bar (upper wick rejection)", "strong bearish candle"))
-
-    up = (d.e9 > d.e21) & (d.e21 > d.e50) & (c > d.e50) & (d.e50 > d.e50.shift(5))
-    dn = (d.e9 < d.e21) & (d.e21 < d.e50) & (c < d.e50) & (d.e50 < d.e50.shift(5))
-    touch_b = (lo.rolling(3).min() <= d.e21 + 0.3 * d.atr) & (c > d.e21)
-    touch_s = (hi.rolling(3).max() >= d.e21 - 0.3 * d.atr) & (c < d.e21)
-    adx_ok = d.adx >= cfg["min_adx"]
-    vol_ok = (d.atr / c >= cfg.get("min_atr_rel", 4e-5)) & (rng <= 2.5 * d.atr)
-    s0, s1 = cfg["session_utc"]
-    sess = (d.close_t.dt.hour >= s0) & (d.close_t.dt.hour < s1)
-    base = adx_ok & vol_ok & sess
-
-    buy = base & up & (d.htf == 1) & touch_b & (trig_b > 0)
-    sell = base & dn & (d.htf == -1) & touch_s & (trig_s > 0)
-    sb = (25 * up.astype(int) + 20 * (d.htf == 1).astype(int) + 15 * touch_b.astype(int) + trig_b
-          + 10 * ((d.rsi >= 42) & (d.rsi <= 65)).astype(int) + 10 * adx_ok.astype(int))
-    ss = (25 * dn.astype(int) + 20 * (d.htf == -1).astype(int) + 15 * touch_s.astype(int) + trig_s
-          + 10 * ((d.rsi >= 35) & (d.rsi <= 58)).astype(int) + 10 * adx_ok.astype(int))
-    m = cfg["min_score"]
-    d["sig"] = np.where(buy & (sb >= m), 1, np.where(sell & (ss >= m), -1, 0))
-    d["score"] = np.where(d.sig == 1, sb, np.where(d.sig == -1, ss, 0))
-    d["trig"] = np.where(d.sig == 1, name_b, np.where(d.sig == -1, name_s, ""))
+    d["trig_b"] = np.where(eng_b, 20, np.where(pin_b, 15, np.where(str_b, 10, 0)))
+    d["trig_s"] = np.where(eng_s, 20, np.where(pin_s, 15, np.where(str_s, 10, 0)))
+    d["name_b"] = np.where(eng_b, "bullish engulfing", np.where(pin_b, "bullish pin bar (lower wick rejection)", "strong bullish candle"))
+    d["name_s"] = np.where(eng_s, "bearish engulfing", np.where(pin_s, "bearish pin bar (upper wick rejection)", "strong bearish candle"))
+    d["up"] = ((d.e9 > d.e21) & (d.e21 > d.e50) & (c > d.e50) & (d.e50 > d.e50.shift(5))).astype(int)
+    d["dn"] = ((d.e9 < d.e21) & (d.e21 < d.e50) & (c < d.e50) & (d.e50 < d.e50.shift(5))).astype(int)
+    d["lo3"] = lo.rolling(3).min()
+    d["hi3"] = hi.rolling(3).max()
+    d["rng_ok"] = (rng <= 2.5 * d.atr).astype(int)
+    d["dist"] = (c - d.e21).abs() / d.atr
     d["sup"] = lo.rolling(30, min_periods=5).min()
     d["res"] = hi.rolling(30, min_periods=5).max()
     d["volr"] = (d["volume"] / d["volume"].rolling(20, min_periods=5).mean()) if "volume" in d.columns else np.nan
     return d
+
+
+def signals(d, cfg):
+    """Apply the (tunable) gate to a prepared frame. Returns (sig, score) numpy arrays."""
+    c, e21, a = d["close"].values, d["e21"].values, d["atr"].values
+    s0, s1 = cfg["session_utc"]
+    hr = d["close_t"].dt.hour.values
+    adx_ok = d["adx"].values >= cfg["min_adx"]
+    base = (adx_ok & (a / c >= cfg.get("min_atr_rel", 4e-5)) & d["rng_ok"].values.astype(bool)
+            & (hr >= s0) & (hr < s1) & (d["dist"].values <= cfg.get("max_dist", 99)))
+    tol = cfg.get("pb_tol", 0.3)
+    touch_b = (d["lo3"].values <= e21 + tol * a) & (c > e21)
+    touch_s = (d["hi3"].values >= e21 - tol * a) & (c < e21)
+    htf = d["htf"].values
+    up, dn = d["up"].values.astype(bool), d["dn"].values.astype(bool)
+    tb, ts, r = d["trig_b"].values, d["trig_s"].values, d["rsi"].values
+    rb, rs = cfg.get("rsi_buy", [42, 65]), cfg.get("rsi_sell", [35, 58])
+    rsi_b, rsi_s = (r >= rb[0]) & (r <= rb[1]), (r >= rs[0]) & (r <= rs[1])
+    buy = base & up & (htf == 1) & touch_b & (tb > 0)
+    sell = base & dn & (htf == -1) & touch_s & (ts > 0)
+    if cfg.get("rsi_hard", False):
+        buy = buy & rsi_b
+        sell = sell & rsi_s
+    sb = 25 * up + 20 * (htf == 1) + 15 * touch_b + tb + 10 * rsi_b + 10 * adx_ok
+    ss = 25 * dn + 20 * (htf == -1) + 15 * touch_s + ts + 10 * rsi_s + 10 * adx_ok
+    m = cfg["min_score"]
+    sig = np.where(buy & (sb >= m), 1, np.where(sell & (ss >= m), -1, 0))
+    score = np.where(sig == 1, sb, np.where(sig == -1, ss, 0))
+    return sig, score
+
+
+def features(df, h, tf, cfg):
+    """Returns the prepared frame with columns sig (1 buy / -1 sell / 0 none), score and trig."""
+    d = prepare(df, h, tf)
+    sig, score = signals(d, cfg)
+    d["sig"], d["score"] = sig, score
+    d["trig"] = np.where(sig == 1, d["name_b"], np.where(sig == -1, d["name_s"], ""))
+    return d
+
+
+def tf_cfg(cfg, tf, tuned):
+    """cfg with the tuned parameters of this timeframe (only if tuning found a better, validated setting)."""
+    t = (tuned or {}).get(tf)
+    return {**cfg, **t["params"]} if t and t.get("applied") else cfg

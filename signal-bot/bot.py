@@ -5,7 +5,7 @@ import json, math, os, subprocess, time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import pandas as pd, requests
-from strategy import features, SECS, HTF
+from strategy import features, SECS, HTF, tf_cfg
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE = os.path.join(HERE, "state.json")
@@ -28,6 +28,11 @@ sess.headers["Authorization"] = "Bearer " + clean_key(os.environ.get("OANDA_API_
 QUAL = None  # None = no backtest yet
 if os.path.exists(os.path.join(HERE, "qualified.json")):
     QUAL = json.load(open(os.path.join(HERE, "qualified.json")))
+
+TUNED = {}
+if os.path.exists(os.path.join(HERE, "tuned.json")):
+    TUNED = json.load(open(os.path.join(HERE, "tuned.json")))
+LEAD = int(cfg.get("lead_seconds", 15))
 
 DEFAULT_CTL = {"running": True, "telegram": False, "strict": False, "session_filter": False, "pairs": "ALL", "timeframes": "ALL"}
 _ctl = {"t": 0.0, "v": dict(DEFAULT_CTL)}
@@ -175,7 +180,7 @@ def scan(tfs, now, ctl):
     eff = dict(cfg)
     if not ctl.get("session_filter", False):
         eff["session_utc"] = [0, 24]
-    tasks = [(p, tf, now, eff) for p in pairs for tf in tfs if not strict or f"{p}|{tf}" in (QUAL or {})]
+    tasks = [(p, tf, now, tf_cfg(eff, tf, TUNED)) for p in pairs for tf in tfs if not strict or f"{p}|{tf}" in (QUAL or {})]
     with ThreadPoolExecutor(max_workers=8) as ex:
         out = list(ex.map(analyse, tasks))
     res = [r for r in out if r.get("status") == "signal"]
@@ -217,13 +222,15 @@ def chart_png(df, title, path):
 def send_signal(st, s, ctl):
     entry = price_now(s["pair"])
     now = now_utc()
-    exp = now + timedelta(seconds=SECS[s["tf"]])
+    start = now + timedelta(seconds=LEAD)
+    exp = start + timedelta(seconds=SECS[s["tf"]])
     df = s.pop("_df")
     use_tg = bool(ctl.get("telegram"))
     t0 = st["stats"]
     tot0 = t0["win"] + t0["loss"]
     rec = f"{t0['win']}W / {t0['loss']}L ({100 * t0['win'] / tot0:.0f}%)" if tot0 else f"{t0['win']}W / {t0['loss']}L (-)"
-    st["active"] = {**s, "rec": rec, "entry": entry, "entry_time": now.isoformat(), "expiry": exp.isoformat(),
+    st["active"] = {**s, "rec": rec, "entry": entry, "signal_time": now.isoformat(),
+                    "entry_time": start.isoformat(), "start": start.isoformat(), "started": False, "expiry": exp.isoformat(),
                     "min_score": cfg["min_score"], "tg": use_tg}
     log("SIGNAL", {k: v for k, v in st["active"].items() if k != "candles"}, "telegram" if use_tg else "app only")
     if use_tg:
@@ -234,7 +241,7 @@ def send_signal(st, s, ctl):
         sig = "🟢 CALL (BUY)" if s["dir"] == "BUY" else "🔴 PUT (SELL)"
         txt = (f"🔷 <b>CWRV QUOTEX SIGNAL BOT</b>\n━━━━━━━━━━━━━━\n"
                f"📊 Asset: <b>{fmt_pair(s['pair'])}</b>\n"
-               f"🕐 Entry Time: <b>{now.astimezone(IST).strftime('%H:%M:%S')}</b> IST\n"
+               f"🕐 Entry Time: <b>{start.astimezone(IST).strftime('%H:%M:%S')}</b> IST\n"
                f"⏳ Expiry: <b>{SECS[s['tf']] // 60} Minutes</b>\n"
                f"🎯 Signal: <b>{sig}</b>\n"
                f"💲 Entry ref: {entry}\n"
@@ -288,6 +295,19 @@ def main():
         now = now_utc()
         a = st["active"]
         if a:
+            if not a.get("started", True):
+                until = (datetime.fromisoformat(a["start"]) - now).total_seconds()
+                if until > 0:
+                    time.sleep(min(1, until))
+                    continue
+                try:
+                    a["entry"] = price_now(a["pair"])
+                except Exception as e:
+                    log("entry price failed", e)
+                a["started"] = True
+                log("TRADE START", a["pair"], a["entry"])
+                save_state(st)
+                continue
             left = (datetime.fromisoformat(a["expiry"]) - now).total_seconds()
             if left <= 0:
                 time.sleep(1)  # let the expiry price tick exist

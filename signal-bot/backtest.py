@@ -3,7 +3,7 @@ Trade model: signal on closed candle i, enter at open of candle i+1, expire at i
 A combo qualifies only if train(70%) AND test(30%, out-of-sample) win rates both pass."""
 import json, os, sys, time
 import numpy as np, pandas as pd, requests
-from strategy import features, HTF
+from strategy import features, HTF, tf_cfg
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = os.environ.get("OANDA_BASE", "https://api-fxpractice.oanda.com/v3")
@@ -49,6 +49,10 @@ def stats(r):
 
 def main():
     cfg = json.load(open(os.path.join(HERE, "config.json")))
+    cfg = dict(cfg, session_utc=[0, 24])  # same as the bot's default (session filter off)
+    tuned = {}
+    if os.path.exists(os.path.join(HERE, "tuned.json")):
+        tuned = json.load(open(os.path.join(HERE, "tuned.json")))
     sess = requests.Session()
     key = clean_key(os.environ.get("OANDA_API_KEY"))
     if not key:
@@ -60,7 +64,7 @@ def main():
         for tf in cfg["timeframes"]:
             try:
                 df, h = fetch(sess, pair, tf), fetch(sess, pair, HTF[tf])
-                f = features(df, h, tf, cfg)
+                f = features(df, h, tf, tf_cfg(cfg, tf, tuned))
                 r = outcomes(f)
                 cut = int(len(r) * 0.7)
                 tw, tl, twr = stats(r.iloc[:cut])

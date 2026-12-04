@@ -106,6 +106,7 @@ class SignalsActivity : ComponentActivity() {
 
     private var ctl = JSONObject("{\"running\":true,\"telegram\":false,\"strict\":false,\"session_filter\":false,\"pairs\":\"ALL\",\"timeframes\":\"ALL\"}")
     private var expiryMs = 0L
+    private var startMs = 0L
     private var lastKey: String? = null
     private var firstLoad = true
     private var running = false
@@ -127,8 +128,12 @@ class SignalsActivity : ComponentActivity() {
             val now = Date()
             dateTv.text = "Date: " + fmt("dd/MM/yyyy", now) + "    Time: " + fmt("HH:mm:ss", now)
             if (expiryMs > 0) {
+                val toStart = (startMs - System.currentTimeMillis()) / 1000
                 val left = (expiryMs - System.currentTimeMillis()) / 1000
-                if (left > 0) {
+                if (toStart > 0) {
+                    timerTv.text = "Starts in %dm %02ds".format(toStart / 60, toStart % 60)
+                    monStatus.text = "Get ready - trade starts at the entry time"
+                } else if (left > 0) {
                     timerTv.text = "Ends in %dm %02ds".format(left / 60, left % 60)
                     monStatus.text = "Trade running"
                 } else {
@@ -571,9 +576,10 @@ class SignalsActivity : ComponentActivity() {
             sigTimeTv.text = "IST: " + fmt("HH:mm:ss", Date(entryMs)) + if (a.optBoolean("tg")) "  \u00B7  sent to Telegram" else "  \u00B7  app only"
             gateTv.text = "\u2705 GATE PASSED \u2014 Signal confidence ${score}% \u2265 ${minScore}% threshold"
             gateTv.setTextColor(GREEN)
-            gateSub.text = "Trade can be placed now for the $tf candle (timer ${tf.substring(1)} min)"
+            gateSub.text = "Trade starts at " + fmt("HH:mm:ss", Date(entryMs)) + " IST - place it with a " + tf.substring(1) + " min timer"
             openTv.text = "Open Price: " + px(a.getDouble("entry"), pair)
             expiryMs = try { isoMs(a.getString("expiry")) } catch (e: Exception) { 0L }
+            startMs = try { isoMs(a.optString("start", a.getString("entry_time"))) } catch (e: Exception) { 0L }
             explainTv.text = a.optString("rule", "-") + "\n" + a.optString("explain", "")
             srTv.text = a.optString("sr", "--")
             volTv.text = a.optString("vol", "--")
