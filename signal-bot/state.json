@@ -1,8 +1,8 @@
 {
  "active": null,
  "scanned": {
-  "M2": 14969588,
-  "M5": 5987834,
+  "M2": 14969590,
+  "M5": 5987836,
   "M15": 1995944
  },
  "stats": {
@@ -490,27 +490,15 @@
   }
  ],
  "scan": {
-  "time": "2026-12-04T02:16:22.639309+00:00",
+  "time": "2026-12-04T02:20:02.008831+00:00",
   "tfs": [
-   "M2"
+   "M2",
+   "M5"
   ],
-  "checked": 22,
-  "stale": 0,
+  "checked": 44,
+  "stale": 6,
   "errors": 0,
-  "setups": [
-   {
-    "pair": "AUD_JPY",
-    "tf": "M2",
-    "dir": "BUY",
-    "score": 100.0
-   },
-   {
-    "pair": "CAD_JPY",
-    "tf": "M2",
-    "dir": "BUY",
-    "score": 100.0
-   }
-  ]
+  "setups": []
  },
  "last": {
   "status": "signal",
