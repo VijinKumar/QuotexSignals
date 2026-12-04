@@ -4,5 +4,5 @@
   "strict": false,
   "pairs": "ALL",
   "timeframes": "ALL",
-  "session_filter": true
+  "session_filter": false
 }
