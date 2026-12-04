@@ -1,7 +1,7 @@
 {
  "active": null,
  "scanned": {
-  "M2": 14969630,
+  "M2": 14969632,
   "M5": 5987852,
   "M15": 1995950
  },
@@ -607,22 +607,14 @@
   }
  ],
  "scan": {
-  "time": "2026-12-04T03:40:22.014139+00:00",
+  "time": "2026-12-04T03:44:02.060689+00:00",
   "tfs": [
-   "M2",
-   "M5"
+   "M2"
   ],
-  "checked": 44,
-  "stale": 0,
+  "checked": 22,
+  "stale": 12,
   "errors": 0,
-  "setups": [
-   {
-    "pair": "GBP_CHF",
-    "tf": "M2",
-    "dir": "SELL",
-    "score": 95.0
-   }
-  ]
+  "setups": []
  },
  "last": {
   "status": "signal",
