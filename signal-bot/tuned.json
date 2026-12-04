@@ -1,0 +1,131 @@
+{
+ "M2": {
+  "baseline": {
+   "params": {
+    "min_adx": 22,
+    "min_score": 85,
+    "pb_tol": 0.3,
+    "max_dist": 99,
+    "rsi_hard": false
+   },
+   "train": [
+    1731,
+    46.7
+   ],
+   "val": [
+    610,
+    52.0
+   ],
+   "test": [
+    631,
+    51.2
+   ]
+  },
+  "params": {
+   "min_adx": 26,
+   "min_score": 95,
+   "pb_tol": 0.2,
+   "max_dist": 1.0,
+   "rsi_hard": false
+  },
+  "applied": false,
+  "train": [
+   307,
+   52.1
+  ],
+  "val": [
+   100,
+   49.0
+  ],
+  "test": [
+   111,
+   48.6
+  ]
+ },
+ "M5": {
+  "baseline": {
+   "params": {
+    "min_adx": 22,
+    "min_score": 85,
+    "pb_tol": 0.3,
+    "max_dist": 99,
+    "rsi_hard": false
+   },
+   "train": [
+    2077,
+    50.6
+   ],
+   "val": [
+    691,
+    52.4
+   ],
+   "test": [
+    717,
+    53.0
+   ]
+  },
+  "params": {
+   "min_adx": 30,
+   "min_score": 95,
+   "pb_tol": 0.2,
+   "max_dist": 1.5,
+   "rsi_hard": false
+  },
+  "applied": true,
+  "train": [
+   288,
+   52.1
+  ],
+  "val": [
+   115,
+   53.9
+  ],
+  "test": [
+   132,
+   56.8
+  ]
+ },
+ "M15": {
+  "baseline": {
+   "params": {
+    "min_adx": 22,
+    "min_score": 85,
+    "pb_tol": 0.3,
+    "max_dist": 99,
+    "rsi_hard": false
+   },
+   "train": [
+    1856,
+    49.7
+   ],
+   "val": [
+    719,
+    49.5
+   ],
+   "test": [
+    670,
+    45.4
+   ]
+  },
+  "params": {
+   "min_adx": 30,
+   "min_score": 95,
+   "pb_tol": 0.5,
+   "max_dist": 1.0,
+   "rsi_hard": false
+  },
+  "applied": false,
+  "train": [
+   297,
+   52.5
+  ],
+  "val": [
+   109,
+   45.9
+  ],
+  "test": [
+   118,
+   50.8
+  ]
+ }
+}
