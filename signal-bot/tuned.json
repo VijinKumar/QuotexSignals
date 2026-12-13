@@ -9,38 +9,26 @@
     "rsi_hard": false
    },
    "train": [
-    1665,
-    47.6
+    1693,
+    46.4
    ],
    "val": [
-    689,
-    51.5
+    586,
+    52.9
    ],
    "test": [
-    543,
-    45.5
+    597,
+    46.2
    ]
   },
   "params": {
-   "min_adx": 30,
-   "min_score": 95,
-   "pb_tol": 0.2,
-   "max_dist": 1.0,
+   "min_adx": 22,
+   "min_score": 85,
+   "pb_tol": 0.3,
+   "max_dist": 99,
    "rsi_hard": false
   },
-  "applied": false,
-  "train": [
-   157,
-   52.2
-  ],
-  "val": [
-   79,
-   54.4
-  ],
-  "test": [
-   53,
-   37.7
-  ]
+  "applied": false
  },
  "M5": {
   "baseline": {
@@ -52,37 +40,37 @@
     "rsi_hard": false
    },
    "train": [
-    2078,
-    50.4
+    2059,
+    52.1
    ],
    "val": [
-    670,
-    53.1
+    676,
+    53.3
    ],
    "test": [
-    730,
-    53.7
+    729,
+    49.0
    ]
   },
   "params": {
-   "min_adx": 22,
-   "min_score": 95,
+   "min_adx": 30,
+   "min_score": 80,
    "pb_tol": 0.2,
    "max_dist": 99,
-   "rsi_hard": false
+   "rsi_hard": true
   },
   "applied": false,
   "train": [
-   854,
-   52.0
+   750,
+   52.5
   ],
   "val": [
-   294,
-   51.4
+   248,
+   63.7
   ],
   "test": [
-   300,
-   52.3
+   231,
+   47.6
   ]
  },
  "M15": {
@@ -95,16 +83,16 @@
     "rsi_hard": false
    },
    "train": [
-    1825,
-    49.6
+    1903,
+    50.6
    ],
    "val": [
-    735,
-    50.2
+    656,
+    44.8
    ],
    "test": [
-    659,
-    46.0
+    645,
+    48.7
    ]
   },
   "params": {
